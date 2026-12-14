@@ -84,7 +84,7 @@ public class TradeRoutine extends Routine {
                 picked = false;
                 Log.i(tag, "trade " + done + " done");
                 pause(1500);
-                g.tapRel(0.5f, 0.94f); // close the received Pokémon's page
+                g.tapAt(0.5f, 0.94f); // close the received Pokémon's page
                 pause(2000);
             } else if ((l = button(r, "CONFIRM", 0.35f, 0.65f)) != null && !shows(r, "CONFIRMED")) {
                 step = "confirm";
@@ -108,7 +108,7 @@ public class TradeRoutine extends Routine {
                     return;
                 } else {
                     TextFinder.Line c = cp.get(skip);
-                    g.tap(c.box.centerX(), c.box.centerY() + 0.06f * r.height);
+                    g.tap(c.box.centerX(), c.box.centerY() + g.k() * 0.06f * r.height);
                     picked = true;
                     listReads = 0;
                     pause(2000);
@@ -116,7 +116,7 @@ public class TradeRoutine extends Routine {
             } else if ((l = localTrade(r)) != null) {
                 step = "profile";
                 picked = false;
-                g.tap(l.box.centerX(), l.box.centerY() - 0.04f * r.height); // the icon above the label
+                g.tap(l.box.centerX(), l.box.centerY() - g.k() * 0.04f * r.height); // the icon above the label
                 pause(3000);
             } else {
                 step = shows(r, "WAITING") || shows(r, "CONFIRMED") ? "waiting" : "other";
@@ -155,7 +155,7 @@ public class TradeRoutine extends Routine {
         for (TextFinder.Line l : r.lines) {
             if (l.text.matches("CP ?\\d{2,5}") && l.box.centerY() > 0.15f * r.height) out.add(l);
         }
-        float row = 0.03f * r.height;
+        float row = 0.03f * r.height * com.juancavr6.regibot.utils.ScreenShape.k(r.width, r.height);
         Collections.sort(out, (a, b) -> Math.abs(a.box.centerY() - b.box.centerY()) < row
                 ? Float.compare(a.box.centerX(), b.box.centerX())
                 : Float.compare(a.box.centerY(), b.box.centerY()));

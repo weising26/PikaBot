@@ -229,7 +229,7 @@ abstract class Routine {
             return -1;
         }
         // Tap the picture (above the name), not the name.
-        g.tap(best.box.centerX(), best.box.top - 0.05f * r.height);
+        g.tap(best.box.centerX(), best.box.top - g.k() * 0.05f * r.height);
         pause(1800);
         TextFinder.Result after = read();
         if (after.findExact(Collections.singletonList(BERRIES)) != null) {
@@ -281,7 +281,7 @@ abstract class Routine {
                 g.tap(research.box);
             } else if (goPass != null) {
                 Log.i(tag, "on GO Pass: swiping across to Research");
-                g.swipeRel(0.85f, 0.5f, 0.15f, 0.5f, 350);
+                g.swipeAt(0.85f, 0.5f, 0.15f, 0.5f, 350);
             } else {
                 Log.i(tag, "not on the map or Research yet; waiting");
             }

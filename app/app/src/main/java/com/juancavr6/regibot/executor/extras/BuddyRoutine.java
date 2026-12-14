@@ -94,9 +94,9 @@ public class BuddyRoutine extends Routine {
                 }
                 if (!snap) {
                     if (play) { waitForBuddy(); pause(500); }
-                    g.tapRel(0.50f, 0.92f); // camera
+                    g.tapAt(0.50f, 0.92f); // camera
                     pause(4000);
-                    g.tapRel(0.11f, 0.085f); // close the photo (top left)
+                    g.tapAt(0.11f, 0.085f); // close the photo (top left)
                     pause(2000);
                 }
             }
@@ -266,9 +266,9 @@ public class BuddyRoutine extends Routine {
             }
             last = count;
             if (fed >= s.buddyTreats()) break;
-            g.tap(label.box.centerX(), label.box.centerY() - 0.065f * r.height);
+            g.tap(label.box.centerX(), label.box.centerY() - g.k() * 0.065f * r.height);
             pause(1000);
-            g.swipeRel(0.55f, 0.84f, 0.60f, 0.46f, 220);
+            g.swipeAt(0.55f, 0.84f, 0.60f, 0.46f, 220);
             pause(3000);
             fed++;
         }

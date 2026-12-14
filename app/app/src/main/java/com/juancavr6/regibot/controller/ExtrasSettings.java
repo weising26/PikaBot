@@ -192,8 +192,34 @@ public class ExtrasSettings {
 
     private final SharedPreferences prefs;
 
+    private final Context appContext;
+
     public ExtrasSettings(Context context) {
-        prefs = PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext());
+        appContext = context.getApplicationContext();
+        prefs = PreferenceManager.getDefaultSharedPreferences(appContext);
+    }
+
+    /** The full screen size in pixels (portrait), or null if unknown. */
+    private int[] screenSize() {
+        try {
+            android.view.WindowManager wm = (android.view.WindowManager) appContext.getSystemService(Context.WINDOW_SERVICE);
+            android.graphics.Rect b = wm.getMaximumWindowMetrics().getBounds();
+            int w = Math.min(b.width(), b.height()), h = Math.max(b.width(), b.height());
+            return w > 0 ? new int[]{w, h} : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /**
+     * The defaults were measured on a 1280x2772 phone. Pokémon GO sizes its buttons by the
+     * screen width and pins them to the top, bottom or middle, so on a screen of another shape
+     * (e.g. a tablet) a default keeps its distance from that edge, scaled by the width.
+     * Screens close to the phone's shape keep the default as it is.
+     */
+    private float adaptY(float y) {
+        int[] sz = screenSize();
+        return sz == null ? y : com.juancavr6.regibot.utils.ScreenShape.adaptY(y, sz[0], sz[1]);
     }
 
     // ---- switches and numbers ----
@@ -354,7 +380,7 @@ public class ExtrasSettings {
                 // fall through to the default
             }
         }
-        return new Spot(a.defaultX, a.defaultY, false, false, 0);
+        return new Spot(a.defaultX, adaptY(a.defaultY), false, false, 0);
     }
 
     public void saveSpot(Anchor a, float x, float y, Integer color) {

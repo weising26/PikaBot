@@ -131,7 +131,7 @@ public class GiftRoutine extends Routine {
             }
 
             // Next friend: swipe across the Level / Friendship area.
-            g.swipeRel(0.86f, 0.577f, 0.14f, 0.577f, 300);
+            g.swipeAt(0.86f, 0.577f, 0.14f, 0.577f, 300);
             pause(2000);
         }
 
@@ -180,7 +180,7 @@ public class GiftRoutine extends Routine {
      * FRIENDSHIP LEVEL, GIFT, CAN RECEIVE A GIFT. Only taps a row once the menu is seen open.
      */
     private boolean sortBy(String option, float fallbackY) throws Abort {
-        g.tapRel(0.86f, 0.94f);
+        g.tapAt(0.86f, 0.94f);
         pause(1300);
         TextFinder.Result r = read();
         if (r.findExact(Collections.singletonList("FRIENDSHIP LEVEL")) == null
@@ -190,7 +190,7 @@ public class GiftRoutine extends Routine {
         }
         TextFinder.Line row = r.findExact(Collections.singletonList(option));
         if (row != null) g.tap(row.box);
-        else g.tapRel(0.80f, fallbackY);
+        else g.tapAt(0.80f, fallbackY);
         pause(1800);
         Log.i(tag, "friend list sorted by " + option);
         return true;
@@ -219,7 +219,7 @@ public class GiftRoutine extends Routine {
             // The profile can open on the Buddy tab, where OCR misses the FRIENDS label;
             // the tabs sit at the top centre (FRIENDS measured at 0.5, 0.07).
             Log.i(tag, "FRIENDS label not read, tapping the tab by position");
-            g.tapRel(0.5f, 0.07f);
+            g.tapAt(0.5f, 0.07f);
         } else {
             Log.w(tag, "FRIENDS tab not found: " + r);
             return false;
@@ -237,15 +237,15 @@ public class GiftRoutine extends Routine {
     private int openGift(TextFinder.Line open, int screenH) throws Abort {
         // Pin and unpin the postcard (the pin right of OPEN), as in the user's flow.
         float pinY = open.box.centerY() / screenH;
-        g.tapRel(0.875f, pinY);
+        g.tapAt(0.875f, pinY);
         pause(1300);
-        g.tapRel(0.875f, pinY);
+        g.tapAt(0.875f, pinY);
         pause(1500);
         g.tap(open.box);
         pause(1500);
         // Tapping the top of the screen skips the gift animation (from the user's flow).
         for (int i = 0; i < 4; i++) {
-            g.tapRel(0.5f, 0.16f);
+            g.tapAt(0.5f, 0.16f);
             pause(500);
         }
         pause(1000);
@@ -282,7 +282,7 @@ public class GiftRoutine extends Routine {
         if (label == null) return NONE;
         // The icon above the label is coloured while a gift can be sent, grey after.
         float ix = label.box.centerX() / r.width;
-        float iy = label.box.centerY() / r.height - 0.041f;
+        float iy = label.box.centerY() / r.height - 0.041f * g.k();
         Bitmap bmp = shot();
         if (ScreenColors.colourfulShare(bmp, ix, iy, 0.03f) < 0.3f) return NONE;
 

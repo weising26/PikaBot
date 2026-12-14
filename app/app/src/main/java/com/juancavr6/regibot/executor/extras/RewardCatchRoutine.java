@@ -126,7 +126,7 @@ public class RewardCatchRoutine extends Routine {
         try {
             for (int i = 0; i < BERRY_ORDER.size(); i++) {
                 if (outOf[i]) continue;
-                int count = pickBerry(BERRY_ORDER.get(i), () -> g.tapRel(BERRY_BTN_X, BERRY_BTN_Y), COUNT_Y0, COUNT_Y1);
+                int count = pickBerry(BERRY_ORDER.get(i), () -> g.tapAt(BERRY_BTN_X, BERRY_BTN_Y), COUNT_Y0, COUNT_Y1);
                 if (count < 0) {
                     // Make sure the list is closed whatever went wrong.
                     if (read().findExact(Collections.singletonList(BERRIES)) != null) {
@@ -142,7 +142,7 @@ public class RewardCatchRoutine extends Routine {
                     Log.i(tag, "no berry picked (one is probably still on); throwing");
                     return;
                 }
-                g.tapRel(FEED_X, FEED_Y);
+                g.tapAt(FEED_X, FEED_Y);
                 pause(2200);
                 int now = bottomCountIn(read(), COUNT_Y0, COUNT_Y1);
                 // After a feed the ball comes back and its own count shows in the same spot.

@@ -112,7 +112,7 @@ public class GymBerryRoutine extends Routine {
                 toast("PikaBot: open a gym first, then start Feed berries in this gym");
                 return;
             }
-            g.tap(cp.box.centerX(), cp.box.centerY() + 0.07f * r.height);
+            g.tap(cp.box.centerX(), cp.box.centerY() + g.k() * 0.07f * r.height);
             pause(2500);
         }
         toast("PikaBot: feeding this gym");
@@ -132,7 +132,7 @@ public class GymBerryRoutine extends Routine {
             count = left[0];
             if (i < 5) {
                 // Swipe line from the user's Automate flow (72%,56% to 12%,61%).
-                g.swipeRel(0.721f, 0.559f, 0.12f, 0.607f, 300);
+                g.swipeAt(0.721f, 0.559f, 0.12f, 0.607f, 300);
                 pause(1500);
             }
         }
@@ -295,7 +295,7 @@ public class GymBerryRoutine extends Routine {
                 float y = heading.box.centerY() / r.height;
                 if (y < 0.70f) return r;
             }
-            g.swipeRel(0.5f, 0.75f, 0.5f, 0.45f, 600);
+            g.swipeAt(0.5f, 0.75f, 0.5f, 0.45f, 600);
             pause(1200);
         }
         Log.w(tag, "Pokémon in Gyms not found");
@@ -307,7 +307,7 @@ public class GymBerryRoutine extends Routine {
         List<Defender> out = new ArrayList<>();
         TextFinder.Line heading = r.findContaining(s.words(ExtrasSettings.TEXT_GYMS));
         if (heading == null) return out;
-        float top = heading.box.bottom, bottom = heading.box.bottom + 0.16f * r.height;
+        float top = heading.box.bottom, bottom = heading.box.bottom + g.k() * 0.16f * r.height;
         for (TextFinder.Line l : r.lines) {
             float cy = l.box.centerY();
             if (cy <= top || cy >= bottom) continue;
@@ -354,7 +354,7 @@ public class GymBerryRoutine extends Routine {
             Log.w(tag, "no defender found in the gym");
             return false;
         }
-        g.tap(cp.box.centerX(), cp.box.centerY() + 0.07f * gym.height);
+        g.tap(cp.box.centerX(), cp.box.centerY() + g.k() * 0.07f * gym.height);
         pause(2500);
 
         // Feed every defender in this gym: up to 10 berries each, then swipe to the next,
@@ -376,7 +376,7 @@ public class GymBerryRoutine extends Routine {
                 fedTimes.add(System.currentTimeMillis());
             }
             // Swipe line from the user's Automate flow (72%,56% to 12%,61%).
-            g.swipeRel(0.721f, 0.559f, 0.12f, 0.607f, 300);
+            g.swipeAt(0.721f, 0.559f, 0.12f, 0.607f, 300);
             pause(1800);
         }
         Log.i(tag, "fed " + fedHere + " defender(s) in " + d.name + "'s gym");
@@ -417,7 +417,7 @@ public class GymBerryRoutine extends Routine {
         for (TextFinder.Line l : r.lines) {
             if (!l.text.matches("CP ?\\d{2,5}")) continue;
             int left = (int) (l.box.left + 0.25f * l.box.width()), right = (int) l.box.right;
-            int top = (int) (l.box.bottom + 0.01f * r.height), bottom = (int) (l.box.bottom + 0.07f * r.height);
+            int top = (int) (l.box.bottom + g.k() * 0.01f * r.height), bottom = (int) (l.box.bottom + g.k() * 0.07f * r.height);
             return ScreenColors.heartFill(b, left, top, right, bottom);
         }
         return -1;

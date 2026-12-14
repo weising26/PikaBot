@@ -92,7 +92,7 @@ public class BagRoutine extends Routine {
             String signature = r.lines.toString();
             if (signature.equals(previousPage)) break; // end of the list
             previousPage = signature;
-            g.swipeRel(0.5f, 0.75f, 0.5f, 0.40f, 600);
+            g.swipeAt(0.5f, 0.75f, 0.5f, 0.40f, 600);
             pause(1200);
         }
 
@@ -121,7 +121,7 @@ public class BagRoutine extends Routine {
     private boolean discard(TextFinder.Result r, TextFinder.Line name, String item, int keep, int count)
             throws Abort {
         // Trash icon: above the name, to its right.
-        g.tap(name.box.centerX() + 0.10f * r.width, name.box.centerY() - 0.118f * r.height);
+        g.tap(name.box.centerX() + 0.10f * r.width, name.box.centerY() - g.k() * 0.118f * r.height);
         pause(1500);
 
         TextFinder.Result dialog = read();

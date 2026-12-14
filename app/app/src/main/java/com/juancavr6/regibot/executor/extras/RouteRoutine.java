@@ -54,7 +54,7 @@ public class RouteRoutine extends Routine {
         toast("PikaBot: starting route " + name);
         if (!exitToMap()) return;
 
-        g.tapRel(0.86f, 0.94f); // Nearby (binoculars)
+        g.tapAt(0.86f, 0.94f); // Nearby (binoculars)
         pause(2000);
         TextFinder.Line see = null;
         for (int i = 0; i < 3 && see == null; i++) {
@@ -66,7 +66,7 @@ public class RouteRoutine extends Routine {
                 for (TextFinder.Line l : r.lines) {
                     if ((l.text.equals("ROUTE") || l.text.equals("ROUTES")) && l.box.centerY() < 0.3f * r.height) tab = l;
                 }
-                if (tab != null) g.tap(tab.box); else g.tapRel(0.85f, 0.15f);
+                if (tab != null) g.tap(tab.box); else g.tapAt(0.85f, 0.15f);
                 pause(1500);
             }
         }
@@ -131,7 +131,7 @@ public class RouteRoutine extends Routine {
                 return l;
             }
         }
-        g.swipeRel(0.53f, 0.95f, 0.60f, 0.45f, 1200); // drag the list up, like the user, slowly
+        g.swipeAt(0.53f, 0.95f, 0.60f, 0.45f, 1200); // drag the list up, like the user, slowly
         pause(1200);
         for (int page = 0; page < 16; page++) {
             r = read();
@@ -142,7 +142,7 @@ public class RouteRoutine extends Routine {
                 }
             }
             // Scroll slowly, about two routes at a time, so the list doesn't fling past the route.
-            g.swipeRel(0.5f, 0.82f, 0.5f, 0.60f, 1500);
+            g.swipeAt(0.5f, 0.82f, 0.5f, 0.60f, 1500);
             pause(1000);
         }
         Log.w(tag, "route not under " + tab);

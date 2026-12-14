@@ -60,6 +60,31 @@ public class Gestures {
         return tap(box.centerX(), box.centerY());
     }
 
+    /** Height share for a phone-measured position on this screen (see ScreenShape). */
+    public float ay(float y) {
+        return com.juancavr6.regibot.utils.ScreenShape.adaptY(y, width(), height());
+    }
+
+    /** Phone height over this screen's height: scales height-based offsets (1 on the phone). */
+    public float k() {
+        return com.juancavr6.regibot.utils.ScreenShape.k(width(), height());
+    }
+
+    /** tapRel for a position measured on the phone: moved for this screen's shape. */
+    public boolean tapAt(float rx, float ry) {
+        return tapRel(rx, ay(ry));
+    }
+
+    /** swipeRel for positions measured on the phone. */
+    public boolean swipeAt(float rx1, float ry1, float rx2, float ry2, long durationMs) {
+        return swipeRel(rx1, ay(ry1), rx2, ay(ry2), durationMs);
+    }
+
+    /** zigzagRel for a band measured on the phone. */
+    public boolean zigzagAt(float y0, float y1, int passes, long durationMs) {
+        return zigzagRel(ay(y0), ay(y1), passes, durationMs);
+    }
+
     /** Tap a point given as a fraction (0..1) of the screen. */
     public boolean tapRel(float rx, float ry) {
         return tap(rx * width(), ry * height());

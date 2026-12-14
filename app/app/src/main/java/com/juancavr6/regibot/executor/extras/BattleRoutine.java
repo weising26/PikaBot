@@ -205,7 +205,7 @@ public class BattleRoutine extends Routine {
             if (r.contains(Collections.singletonList("PROTECT SHIELD"))) {
                 if (s.rocketShield()) {
                     Log.i(tag, "using a shield");
-                    g.tapRel(0.5f, 0.82f);
+                    g.tapAt(0.5f, 0.82f);
                 } else {
                     TextFinder.Line notNow = r.findContaining(Collections.singletonList("NOT NOW"));
                     if (notNow != null) g.tap(notNow.box);
@@ -233,7 +233,7 @@ public class BattleRoutine extends Routine {
                 }
                 if (!started && r.contains(java.util.Arrays.asList("GRUNT", "TEAM GO ROCKET"))) {
                     // The grunt is still talking: a tap moves the speech on to BATTLE.
-                    g.tapRel(0.5f, 0.45f);
+                    g.tapAt(0.5f, 0.45f);
                     pause(1200);
                     continue;
                 }
@@ -244,7 +244,7 @@ public class BattleRoutine extends Routine {
             }
             if (over) {
                 // Speech and summary screens move on with a tap; nothing here costs anything.
-                g.tapRel(0.5f, 0.5f);
+                g.tapAt(0.5f, 0.5f);
                 pause(2000);
                 continue;
             }
@@ -259,9 +259,9 @@ public class BattleRoutine extends Routine {
             if (ready >= 0) {
                 started = true;
                 Log.i(tag, "charged move " + (ready + 1) + " ready");
-                g.tapRel(ROCKET_CHARGED_X[ready], ROCKET_CHARGED_Y);
+                g.tapAt(ROCKET_CHARGED_X[ready], ROCKET_CHARGED_Y);
                 pause(1200);
-                g.zigzagRel(0.66f, 0.80f, 20, 5000);
+                g.zigzagAt(0.66f, 0.80f, 20, 5000);
                 pause(1000);
                 continue;
             }
@@ -272,7 +272,7 @@ public class BattleRoutine extends Routine {
             started = true;
             for (int i = 0; i < 8; i++) {
                 checkActive();
-                g.tapRel(ROCKET_TAP_X, ROCKET_TAP_Y);
+                g.tapAt(ROCKET_TAP_X, ROCKET_TAP_Y);
                 pause(140);
             }
         }
@@ -282,7 +282,7 @@ public class BattleRoutine extends Routine {
     /** Swipes sideways across the arena when an attack is coming (three stripes over the boss). */
     private void dodge() throws Abort {
         Log.i(tag, "attack incoming, dodging");
-        g.swipeRel(0.80f, 0.60f, 0.20f, 0.60f, 120);
+        g.swipeAt(0.80f, 0.60f, 0.20f, 0.60f, 120);
         pause(700);
     }
 
@@ -364,7 +364,7 @@ public class BattleRoutine extends Routine {
             if (egg != null) {
                 float y = Math.min(0.97f, egg.box.centerY() / (float) b.getHeight() + 0.095f);
                 Log.i(tag, "XP screen: closing with the X");
-                g.tapRel(0.5f, y);
+                g.tapAt(0.5f, y);
                 pause(1500);
                 continue;
             }
