@@ -41,8 +41,12 @@ public class GoPlusWatcher extends Routine {
         nextCheck = now + s.goPlusIntervalMs();
 
         ExtrasSettings.Spot icon = s.spot(Anchor.GO_PLUS_ICON);
-        if (ScreenColors.goPlusConnected(mapShot, icon.x, icon.y)) {
-            failedTaps = 0;
+        float[] look = ScreenColors.goPlusLook(mapShot, icon.x, icon.y);
+        if (look[0] != 0) {
+            // Connected, or the icon wasn't recognised: never tap then, because tapping a
+            // connected icon disconnects it.
+            if (look[0] == 1) failedTaps = 0;
+            else Log.d(tag, "GO Plus icon not recognised near its spot; not tapping");
             return false;
         }
 
@@ -51,13 +55,14 @@ public class GoPlusWatcher extends Routine {
                 pause(1500);
                 Bitmap b = shot();
                 if (!"mapScreen".equals(looper.classifyScreen(b))) return true;
-                if (ScreenColors.goPlusConnected(b, icon.x, icon.y)) return true;
+                look = ScreenColors.goPlusLook(b, icon.x, icon.y);
+                if (look[0] != 0) return true; // connected again, or not clearly disconnected
                 // A popup over the icon (e.g. the sleep summary) also hides it: clear it first.
                 if (clearPopup(ocr.read(b))) return true;
             }
 
-            toast("RegiBot: GO Plus disconnected, reconnecting");
-            g.tapRel(icon.x, icon.y);
+            toast("PikaBot: GO Plus disconnected, reconnecting");
+            g.tap(look[1], look[2]); // the middle of the icon it found
             pause(2500);
 
             // Some versions show a prompt with a connect button instead of connecting at once.
@@ -74,7 +79,7 @@ public class GoPlusWatcher extends Routine {
                 if ("mapScreen".equals(looper.classifyScreen(after))
                         && ScreenColors.goPlusConnected(after, icon.x, icon.y)) {
                     failedTaps = 0;
-                    toast("RegiBot: GO Plus reconnected");
+                    toast("PikaBot: GO Plus reconnected");
                     return true;
                 }
                 pause(2000);

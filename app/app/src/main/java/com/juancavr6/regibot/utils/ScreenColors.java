@@ -117,7 +117,77 @@ public class ScreenColors {
      * True if the GO Plus+ icon centred at (rx, ry) shows as connected: a connected icon has a
      * bright red top and a white bottom; a disconnected or connecting one is faded red/blue.
      */
+    /**
+     * Finds the GO Plus / Plus+ icon near its spot (searching the right edge, 9% of the height
+     * above and below, so it works on tablets too) and reads its look.
+     * Returns {state, x, y}: state 1 connected (bright red top), 0 disconnected (faded mauve top
+     * and light blue bottom, no bright red), -1 not recognised; x, y is the icon's centre (pixels).
+     * Measured on a Redmi Pad: connected (255,40,40)-ish red; disconnected (150,97,122) and
+     * (87,158,216).
+     */
+    public static float[] goPlusLook(Bitmap bmp, float rx, float ry) {
+        int w = bmp.getWidth(), h = bmp.getHeight();
+        int x0 = Math.round(0.78f * w), y0 = Math.max(0, Math.round((ry - 0.09f) * h));
+        int y1 = Math.min(h, Math.round((ry + 0.09f) * h));
+        java.util.List<int[]> red = new java.util.ArrayList<>(), mauve = new java.util.ArrayList<>(),
+                blue = new java.util.ArrayList<>();
+        for (int y = y0; y < y1; y += 2) {
+            for (int x = x0; x < w; x += 2) {
+                int c = bmp.getPixel(x, y);
+                int r = Color.red(c), g = Color.green(c), b = Color.blue(c);
+                if (r > 200 && g < 90 && b < 90) red.add(new int[]{x, y});
+                else if (r > 120 && r < 190 && g > 70 && g < 130 && b > 95 && b < 160 && r - g > 30)
+                    mauve.add(new int[]{x, y});
+                else if (b > 170 && b - r > 60 && g > 120 && g < 200) blue.add(new int[]{x, y});
+            }
+        }
+        int min = Math.max(20, Math.round(0.02f * w * 0.02f * w / 4f));
+        float big = 0.15f * w;
+        // Connected: a compact patch of bright red (the icon's top).
+        if (red.size() >= min) {
+            int[] bx = box(red);
+            if (bx[2] - bx[0] < big && bx[3] - bx[1] < big) {
+                return new float[]{1, (bx[0] + bx[2]) / 2f, (bx[1] + bx[3]) / 2f};
+            }
+        }
+        // Disconnected: a compact faded-red top with light blue right under it, and no bright red.
+        if (mauve.size() >= min / 2) {
+            int[] bx = box(mauve);
+            if (bx[2] - bx[0] < big && bx[3] - bx[1] < big) {
+                int hh = Math.max(bx[3] - bx[1], 4);
+                int nb = 0, nr = 0;
+                for (int[] q : blue)
+                    if (q[0] >= bx[0] - hh / 2 && q[0] <= bx[2] + hh / 2 && q[1] >= bx[1] && q[1] <= bx[3] + 2 * hh) nb++;
+                for (int[] q : red)
+                    if (q[0] >= bx[0] - hh && q[0] <= bx[2] + hh && q[1] >= bx[1] - hh && q[1] <= bx[3] + 2 * hh) nr++;
+                if (nb >= min / 2 && nr < min / 4) {
+                    return new float[]{0, (bx[0] + bx[2]) / 2f, (bx[1] + bx[3] + hh) / 2f};
+                }
+            }
+        }
+        return new float[]{-1, 0, 0};
+    }
+
+    /** 10th-90th percentile box of the points: {left, top, right, bottom}. */
+    private static int[] box(java.util.List<int[]> pts) {
+        int n = pts.size();
+        int[] xs = new int[n], ys = new int[n];
+        for (int i = 0; i < n; i++) {
+            xs[i] = pts.get(i)[0];
+            ys[i] = pts.get(i)[1];
+        }
+        java.util.Arrays.sort(xs);
+        java.util.Arrays.sort(ys);
+        int lo = (int) (0.1f * n), hi = Math.min(n - 1, (int) (0.9f * n));
+        return new int[]{xs[lo], ys[lo], xs[hi], ys[hi]};
+    }
+
     public static boolean goPlusConnected(Bitmap bmp, float rx, float ry) {
+        return goPlusLook(bmp, rx, ry)[0] == 1;
+    }
+
+    /** The old fixed-point test (phone only); kept for reference. */
+    static boolean goPlusConnectedAtSpot(Bitmap bmp, float rx, float ry) {
         int w = bmp.getWidth(), h = bmp.getHeight();
         int red = 0, white = 0, n = 0;
         int cx = Math.round(rx * w);
