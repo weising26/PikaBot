@@ -50,9 +50,9 @@ public class SettingsValuesProvider {
     private SettingsValuesProvider( Context context){
 
         UI_PRIORITY_LIST.add(new UIActionElement("actionElement_pokestop","vector_pokestop",
-                R.string.actionElement_pokestop,true));
+                R.string.actionElement_pokestop,false)); // off: GO Plus does this
         UI_PRIORITY_LIST.add(new UIActionElement("actionElement_pokemon","vector_pokemon",
-                R.string.actionElement_pokemon,true));
+                R.string.actionElement_pokemon,false)); // off: GO Plus does this
         UI_PRIORITY_LIST.add(new UIActionElement("actionElement_rocket","vector_rocketstop",
                 R.string.actionElement_rocket,false));
         // PikaBot's background tasks; their switches are the same as under Parameters.
