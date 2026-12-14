@@ -78,7 +78,7 @@ public class TradeRoutine extends Routine {
                 skip++;
                 picked = false;
                 Log.i(tag, "special trade/background: skipped; now slot " + skip);
-            } else if (shows(r, "SENT OVER") || (shows(r, "POWER UP") && shows(r, "STARDUST"))) {
+            } else if (shows(r, "SENT OVER") || ((shows(r, "POWER UP") || shows(r, "POWERUP")) && shows(r, "STARDUST"))) {
                 step = "received";
                 done++;
                 picked = false;
