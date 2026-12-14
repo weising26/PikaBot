@@ -151,20 +151,39 @@ public class GiftRoutine extends Routine {
         if (!openFriendList()) return false;
         if (!search.isEmpty()) {
             // The list of 600+ friends can take a few seconds to load.
+            // Wait until friends show (not just the header with a spinner).
             android.graphics.PointF box = null;
-            for (int i = 0; i < 4 && box == null; i++) {
+            for (int i = 0; i < 8; i++) {
                 if (i > 0) pause(1200);
-                box = read().findWord(s.words(ExtrasSettings.TEXT_SEARCH));
+                TextFinder.Result r = read();
+                box = r.findWord(s.words(ExtrasSettings.TEXT_SEARCH));
+                if (box != null && (r.findContaining(Collections.singletonList("AGO")) != null
+                        || r.findContaining(Collections.singletonList("ONLINE")) != null
+                        || r.lines.size() > 14)) break;
             }
             if (box != null) {
-                g.tap(box.x, box.y);
-                pause(1200);
-                if (g.typeText(search)) {
+                boolean typed = false;
+                for (int t = 0; t < 2 && !typed; t++) {
+                    if (t > 0) {
+                        android.graphics.PointF again = read().findWord(s.words(ExtrasSettings.TEXT_SEARCH));
+                        if (again == null) break; // the search box is open or we left the list
+                        box = again;
+                        pause(1500);
+                    }
+                    g.tap(box.x, box.y);
+                    pause(1200);
+                    typed = g.typeText(search);
+                }
+                if (typed) {
                     pause(2000);
                 } else {
+                    // Never press back here: with no keyboard open it leaves the friend list.
                     Log.w(tag, "could not type the search; using the whole list");
-                    g.back();
-                    pause(1000);
+                }
+                if (read().findWord(s.words(ExtrasSettings.TEXT_SEARCH)) == null
+                        && read().findContaining(s.words(ExtrasSettings.TEXT_FRIENDS)) == null) {
+                    Log.w(tag, "no longer on the friend list, stopping");
+                    return false;
                 }
             } else {
                 // No search box means this is not the friend list: stop rather than
