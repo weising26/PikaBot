@@ -224,4 +224,14 @@
     <string name="home_auto_goplus">Reconectar GO Plus</string>
     <string name="home_auto_goplus_desc">Toca el icono de GO Plus cuando aparece desconectado</string>
     <string name="home_auto_hint">Activa lo que PikaBot debe hacer; las flechas fijan el orden. Las tareas de fondo se hacen primero en el mapa, en este orden. Combates, recompensas e investigación solo desde el botón rojo.</string>
+    <string name="anchor_buddy">Compañero (junto a tu avatar en el mapa)</string>
+    <string name="home_auto_buddy">Corazones del compañero</string>
+    <string name="home_auto_buddy_desc">Da de comer, juega y hace una foto a tu compañero si faltan esos corazones</string>
+    <string name="extras_title_buddy">Corazones del compañero</string>
+    <string name="extras_desc_buddy_interval">Minutos entre visitas al compañero</string>
+    <string name="extras_buddy_treats">Golosinas por visita</string>
+    <string name="extras_desc_buddy_treats">Bayas como máximo (0 = ninguna)</string>
+    <string name="extras_buddy_berry">Baya para el compañero</string>
+    <string name="extras_desc_buddy_berry">Nunca se usan Frambu Dorada ni Pinia Plateada</string>
+    <string name="battle_buddy">Corazones del compañero ahora</string>
 </resources>

@@ -23,6 +23,7 @@ public class ExtrasManager {
     private final BagRoutine bag;
     private final BattleRoutine battle;
     private final RewardCatchRoutine rewards;
+    private final BuddyRoutine buddy;
     private final TextFinder ocr;
 
     private final ActionService service;
@@ -49,6 +50,7 @@ public class ExtrasManager {
         bag = new BagRoutine(service, looper, g, ocr, settings);
         battle = new BattleRoutine(service, looper, g, ocr, settings);
         rewards = new RewardCatchRoutine(service, looper, g, ocr, settings);
+        buddy = new BuddyRoutine(service, looper, g, ocr, settings);
     }
 
     /**
@@ -81,6 +83,12 @@ public class ExtrasManager {
                         return true;
                     }
                     break;
+                case SettingsValuesProvider.EXTRA_BUDDY:
+                    if (buddy.isDue()) {
+                        withBarHidden(buddy::run);
+                        return true;
+                    }
+                    break;
                 default:
                     break;
             }
@@ -105,6 +113,10 @@ public class ExtrasManager {
 
     /** Fights the raid / Max Battle on screen until the catch screen. See {@link BattleRoutine}. */
     public void runBattle(int mode) {
+        if (mode == BattleRoutine.BUDDY) {
+            withBarHidden(buddy::run);
+            return;
+        }
         if (mode == BattleRoutine.RESEARCH) {
             withBarHidden(rewards::startResearch);
             return;

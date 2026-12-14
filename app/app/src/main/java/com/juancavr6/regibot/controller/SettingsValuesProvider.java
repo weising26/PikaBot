@@ -64,6 +64,8 @@ public class SettingsValuesProvider {
                 R.string.home_auto_bag,false));
         UI_PRIORITY_LIST.add(new UIActionElement(EXTRA_GYM,"vector_task_gym",
                 R.string.home_auto_gym,false));
+        UI_PRIORITY_LIST.add(new UIActionElement(EXTRA_BUDDY,"vector_task_buddy",
+                R.string.home_auto_buddy,false));
 
         this.context = context;
     }
@@ -100,7 +102,8 @@ public class SettingsValuesProvider {
     }
 
     public static final String EXTRA_GOPLUS = "actionElement_goplus", EXTRA_GIFTS = "actionElement_gifts",
-            EXTRA_BAG = "actionElement_bag", EXTRA_GYM = "actionElement_gym";
+            EXTRA_BAG = "actionElement_bag", EXTRA_GYM = "actionElement_gym",
+            EXTRA_BUDDY = "actionElement_buddy";
 
     /** The Parameters switch behind a background task in the list, or null for a map action. */
     public static String extraKey(String id) {
@@ -109,6 +112,7 @@ public class SettingsValuesProvider {
             case EXTRA_GIFTS: return com.juancavr6.regibot.controller.ExtrasSettings.GIFTS_ENABLED;
             case EXTRA_BAG: return com.juancavr6.regibot.controller.ExtrasSettings.BAG_ENABLED;
             case EXTRA_GYM: return com.juancavr6.regibot.controller.ExtrasSettings.GYM_ENABLED;
+            case EXTRA_BUDDY: return com.juancavr6.regibot.controller.ExtrasSettings.BUDDY_ENABLED;
             default: return null;
         }
     }

@@ -34,6 +34,7 @@ public class ExtrasSettings {
         BERRY_THROW(R.string.anchor_berry_throw, 0.483f, 0.836f),
         GO_PLUS_ICON(R.string.anchor_go_plus_icon, 0.914f, 0.128f),
         RESEARCH(R.string.anchor_research, 0.919f, 0.869f),
+        BUDDY(R.string.anchor_buddy, 0.27f, 0.93f),
         BATTLE_TAP(R.string.anchor_battle_tap, 0.50f, 0.469f),
         CHARGED_1(R.string.anchor_charged_1, 0.308f, 0.886f),
         CHARGED_2(R.string.anchor_charged_2, 0.689f, 0.886f),
@@ -95,6 +96,10 @@ public class ExtrasSettings {
     public static final String GYM_DEFENDERS = "extra_gym_defenders";
 
     public static final String GOPLUS_ENABLED = "extra_goplus_enabled";
+    public static final String BUDDY_ENABLED = "extra_buddy_enabled";
+    public static final String BUDDY_INTERVAL = "extra_buddy_interval";
+    public static final String BUDDY_TREATS = "extra_buddy_treats";
+    public static final String BUDDY_BERRY = "extra_buddy_berry";
     public static final String GOPLUS_INTERVAL = "extra_goplus_interval";
 
     public static final String BATTLE_ATTACKER_SLOT = "extra_battle_attacker_slot";
@@ -162,6 +167,8 @@ public class ExtrasSettings {
         range(GIFTS_OPEN_LIMIT, 1, 100, "");
         range(GYM_INTERVAL, 30, 1440, " min");
         range(GYM_BERRIES, 1, 10, "");
+        range(BUDDY_INTERVAL, 30, 1440, " min");
+        range(BUDDY_TREATS, 0, 10, "");
         range(RESEARCH_KEEP, 0, 3, "");
         range(GYM_DEFENDERS, 1, 10, "");
         range(GOPLUS_INTERVAL, 5, 600, " s");
@@ -192,6 +199,10 @@ public class ExtrasSettings {
     public int giftsMaxFriends() { return getInt(GIFTS_MAX_FRIENDS, 40); }
     public int giftsOpenLimit() { return getInt(GIFTS_OPEN_LIMIT, 20); }
 
+    public boolean buddyEnabled() { return prefs.getBoolean(BUDDY_ENABLED, false); }
+    public long buddyIntervalMs() { return getInt(BUDDY_INTERVAL, 120) * 60_000L; }
+    public int buddyTreats() { return getInt(BUDDY_TREATS, 3); }
+    public String buddyBerry() { return prefs.getString(BUDDY_BERRY, "Nanab Berry").trim(); }
     public boolean gymEnabled() { return prefs.getBoolean(GYM_ENABLED, false); }
     public long gymIntervalMs() { return getInt(GYM_INTERVAL, 30) * 60_000L; }
     /** Saved CLAIM REWARD slots at the top of Research › TODAY that Today's research leaves alone. */

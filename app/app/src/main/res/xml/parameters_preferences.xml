@@ -197,6 +197,35 @@
             android:defaultValue="1" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/extras_title_buddy">
+        <SwitchPreferenceCompat
+            android:key="extra_buddy_enabled"
+            android:title="@string/home_auto_buddy"
+            android:summary="@string/home_auto_buddy_desc"
+            android:defaultValue="false" />
+        <EditTextPreference
+            android:key="extra_buddy_interval"
+            android:title="@string/extras_interval"
+            android:summary="@string/extras_desc_buddy_interval"
+            android:dialogTitle="@string/displayText_enter"
+            android:inputType="number"
+            android:defaultValue="120"
+            android:dependency="extra_buddy_enabled" />
+        <EditTextPreference
+            android:key="extra_buddy_treats"
+            android:title="@string/extras_buddy_treats"
+            android:summary="@string/extras_desc_buddy_treats"
+            android:dialogTitle="@string/displayText_enter"
+            android:inputType="number"
+            android:defaultValue="3" />
+        <EditTextPreference
+            android:key="extra_buddy_berry"
+            android:title="@string/extras_buddy_berry"
+            android:summary="@string/extras_desc_buddy_berry"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="Nanab Berry" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/extras_title_gym">
         <SwitchPreferenceCompat
             android:key="extra_gym_enabled"

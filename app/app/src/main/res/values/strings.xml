@@ -246,5 +246,15 @@
     <string name="home_auto_bag_desc">Discards only the items ticked under Parameters › Bag cleanup</string>
     <string name="home_auto_goplus">Reconnect GO Plus</string>
     <string name="home_auto_goplus_desc">Taps the GO Plus icon when it shows as disconnected</string>
-    <string name="home_auto_hint">Switch on what PikaBot should do; the arrows set the order. Background tasks (GO Plus, gifts, bag, gym berries) run first on the map, in this order; then the map actions. Battles, reward Pokémon, \"gifts now\" and Today\'s research run only from the red battle button.</string>
+    <string name="home_auto_hint">Switch on what PikaBot should do; the arrows set the order. Background tasks (GO Plus, gifts, bag, gym berries, buddy) run first on the map, in this order; then the map actions. Battles, reward Pokémon, \"gifts now\" and Today\'s research run only from the red battle button.</string>
+    <string name="anchor_buddy">Buddy (next to your avatar on the map)</string>
+    <string name="home_auto_buddy">Buddy hearts</string>
+    <string name="home_auto_buddy_desc">Feeds, plays with and takes a snapshot of your buddy when those hearts are not earned yet</string>
+    <string name="extras_title_buddy">Buddy hearts</string>
+    <string name="extras_desc_buddy_interval">Minutes between buddy visits</string>
+    <string name="extras_buddy_treats">Treats per visit</string>
+    <string name="extras_desc_buddy_treats">Berries to feed at most (0 = no treats); stops when your buddy is full</string>
+    <string name="extras_buddy_berry">Treat berry</string>
+    <string name="extras_desc_buddy_berry">Name as in the berry list; Golden Razz and Silver Pinap are never used</string>
+    <string name="battle_buddy">Buddy hearts now (treat, play, snapshot)</string>
 </resources>

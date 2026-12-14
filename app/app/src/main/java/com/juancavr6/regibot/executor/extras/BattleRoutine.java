@@ -46,6 +46,8 @@ public class BattleRoutine extends Routine {
     public static final int GIFTS = 5;
     /** Not a battle: claim and catch Today's research (see RewardCatchRoutine). */
     public static final int RESEARCH = 6;
+    /** Not a battle: buddy hearts now (see BuddyRoutine). */
+    public static final int BUDDY = 7;
 
     /** Meter share at which to tap in small bursts (the label then says "ALMOST FULL!"). */
     private static final float METER_SLOW = 0.95f;
