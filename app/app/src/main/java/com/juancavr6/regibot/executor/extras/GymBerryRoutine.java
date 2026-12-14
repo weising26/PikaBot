@@ -141,8 +141,8 @@ public class GymBerryRoutine extends Routine {
     }
 
     /** The berry button (bottom left) of a feed screen: its number under the berry, or the X. */
-    private static boolean hasBerryButton(TextFinder.Result r) {
-        return bottomCountIn(r, 0.80f, 0.95f) >= 0;
+    private boolean hasBerryButton(TextFinder.Result r) throws Abort {
+        return countUnderBerry(r, 0.80f, 0.95f) >= 0;
     }
 
     /**
@@ -396,8 +396,8 @@ public class GymBerryRoutine extends Routine {
     }
 
     /** The number under the selected berry on the feed screen (measured at 0.65, 0.885); -1 if not read. */
-    private static int bottomCount(TextFinder.Result r) {
-        return bottomCountIn(r, 0.85f, 0.92f);
+    private int bottomCount(TextFinder.Result r) throws Abort {
+        return countUnderBerry(r, 0.85f, 0.92f);
     }
 
     /**

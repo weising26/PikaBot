@@ -144,7 +144,7 @@ public class RewardCatchRoutine extends Routine {
                 }
                 g.tapAt(FEED_X, FEED_Y);
                 pause(2200);
-                int now = bottomCountIn(read(), COUNT_Y0, COUNT_Y1);
+                int now = countUnderBerry(read(), COUNT_Y0, COUNT_Y1);
                 // After a feed the ball comes back and its own count shows in the same spot.
                 if (now != count) {
                     fed++;

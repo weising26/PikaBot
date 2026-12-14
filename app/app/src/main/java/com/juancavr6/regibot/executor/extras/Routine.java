@@ -167,10 +167,40 @@ abstract class Routine {
 
     /** The number under the selected berry: a 1-4 digit line, x 0.55-0.75, y between cy0 and cy1; -1 if not read. */
     protected static int bottomCountIn(TextFinder.Result r, float cy0, float cy1) {
+        // The band was measured on the phone; move it for this screen's shape.
+        cy0 = com.juancavr6.regibot.utils.ScreenShape.adaptY(cy0, r.width, r.height) - 0.01f;
+        cy1 = com.juancavr6.regibot.utils.ScreenShape.adaptY(cy1, r.width, r.height) + 0.01f;
         for (TextFinder.Line l : r.lines) {
             float cx = l.box.centerX() / r.width, cy = l.box.centerY() / r.height;
             if (cx < 0.55f || cx > 0.75f || cy < cy0 || cy > cy1) continue;
             if (l.text.matches("\\d{1,4}")) return Integer.parseInt(l.text);
+        }
+        return -1;
+    }
+
+    /**
+     * Like {@link #bottomCountIn}, but when the full-screen read misses the number (single digits
+     * on the small dark pill often are), zooms into the pill on a fresh screenshot and reads again.
+     */
+    protected int countUnderBerry(TextFinder.Result r, float cy0, float cy1) throws Abort {
+        int n = bottomCountIn(r, cy0, cy1);
+        if (n >= 0) return n;
+        Bitmap bmp = shot();
+        int w = bmp.getWidth(), h = bmp.getHeight();
+        float y0 = com.juancavr6.regibot.utils.ScreenShape.adaptY(cy0, w, h) - 0.015f;
+        float y1 = com.juancavr6.regibot.utils.ScreenShape.adaptY(cy1, w, h) + 0.015f;
+        int x = (int) (0.52f * w), y = Math.max(0, (int) (y0 * h));
+        int cw = (int) (0.26f * w), ch = Math.min(h - y, (int) ((y1 - y0) * h));
+        if (cw <= 0 || ch <= 0) return -1;
+        Bitmap crop = Bitmap.createBitmap(bmp, x, y, cw, ch);
+        Bitmap big = Bitmap.createScaledBitmap(crop, cw * 3, ch * 3, true);
+        TextFinder.Result z = ocr.read(big);
+        for (TextFinder.Line l : z.lines) {
+            String t = l.text.replace(" ", "");
+            if (t.matches("\\d{1,4}")) {
+                Log.d(tag, "count read zoomed in: " + t);
+                return Integer.parseInt(t);
+            }
         }
         return -1;
     }
@@ -238,7 +268,7 @@ abstract class Routine {
             pause(1000);
             return -1;
         }
-        int shown = bottomCountIn(after, cy0, cy1);
+        int shown = countUnderBerry(after, cy0, cy1);
         if (shown != listed) {
             Log.w(tag, "selected berry shows " + shown + ", " + best.text + " has " + listed + "; feeding nothing");
             return -1;

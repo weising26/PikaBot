@@ -171,7 +171,7 @@ public class GiftRoutine extends Routine {
         if (forOpening) {
             if (sortBy("GIFT", 0.77f)) sortedByGift = true;
         } else if (sortedByGift) {
-            if (sortBy("FRIENDSHIP LEVEL", 0.69f)) sortedByGift = false;
+            if (sortBy("FRIENDSHIP LEVEL", 0.69f)) { sortedByGift = false; friendshipArrowDown(); }
         }
         tapSpot(Anchor.FRIEND_FIRST);
         pause(2500);
@@ -203,8 +203,69 @@ public class GiftRoutine extends Routine {
     private void restoreSort() throws Abort {
         if (!exitToMap() || !openFriendList()) return;
         for (int i = 0; i < 4 && read().findWord(s.words(ExtrasSettings.TEXT_SEARCH)) == null; i++) pause(1200);
-        sortBy("FRIENDSHIP LEVEL", 0.69f);
+        if (sortBy("FRIENDSHIP LEVEL", 0.69f)) friendshipArrowDown();
         exitToMap();
+    }
+
+    /**
+     * Friendship level should sort highest first: the arrow right of the heart in the sort menu
+     * points down. Opens the menu, reads the arrow, and taps FRIENDSHIP LEVEL again (which
+     * reverses it) while it points up. Leaves the menu closed.
+     */
+    private void friendshipArrowDown() throws Abort {
+        for (int i = 0; i < 3; i++) {
+            g.tapAt(0.86f, 0.94f);
+            pause(1300);
+            Bitmap bmp = shot();
+            TextFinder.Result r = read(bmp);
+            TextFinder.Line row = r.findExact(Collections.singletonList("FRIENDSHIP LEVEL"));
+            if (row == null) { Log.w(tag, "sort menu did not open to check the arrow"); return; }
+            int dir = arrowDirection(bmp, row);
+            if (dir != 0) {
+                Log.i(tag, dir == 1 ? "friendship level arrow points down" : "friendship arrow not read");
+                g.tapAt(0.86f, 0.94f); // the X closes the menu
+                pause(1000);
+                return;
+            }
+            Log.i(tag, "friendship level arrow points up, reversing it");
+            g.tap(row.box);
+            pause(1800);
+        }
+    }
+
+    /** 1 = the green arrow right of the heart points down, 0 = up, -1 = not found. */
+    private static int arrowDirection(Bitmap bmp, TextFinder.Line row) {
+        int w = bmp.getWidth(), h = bmp.getHeight();
+        int y0 = Math.max(0, (int) (row.box.centerY() - 0.025f * h));
+        int y1 = Math.min(h, (int) (row.box.centerY() + 0.025f * h));
+        int x0 = Math.max(0, (int) row.box.right);
+        // Columns that hold green; the arrow is the rightmost group (the heart ring is left of it).
+        int right = -1, left = -1;
+        for (int x = w - 1; x >= x0; x--) {
+            boolean any = false;
+            for (int y = y0; y < y1 && !any; y++) any = arrowGreen(bmp.getPixel(x, y));
+            if (any) { if (right < 0) right = x; left = x; }
+            else if (right >= 0 && left - x > 3) break;
+        }
+        if (right < 0) return -1;
+        java.util.List<Integer> widths = new java.util.ArrayList<>();
+        for (int y = y0; y < y1; y++) {
+            int n = 0;
+            for (int x = left; x <= right; x++) if (arrowGreen(bmp.getPixel(x, y))) n++;
+            if (n > 0) widths.add(n);
+        }
+        if (widths.size() < 6) return -1;
+        int t = widths.size() / 3;
+        float top = 0, bottom = 0;
+        for (int i = 0; i < t; i++) { top += widths.get(i); bottom += widths.get(widths.size() - 1 - i); }
+        if (bottom > top * 1.3f) return 1;   // wide head at the bottom
+        if (top > bottom * 1.3f) return 0;   // wide head at the top
+        return -1;
+    }
+
+    private static boolean arrowGreen(int c) {
+        int r = android.graphics.Color.red(c), g = android.graphics.Color.green(c), b = android.graphics.Color.blue(c);
+        return g > 190 && g - r > 35 && g - b > 20;
     }
 
     /** Map → avatar → FRIENDS tab. */
@@ -237,12 +298,42 @@ public class GiftRoutine extends Routine {
         return l == null ? "" : l.text;
     }
 
+    /**
+     * The pin is a round button right of OPEN, on the plain background. Walk right along the
+     * OPEN row: past the rest of the button, across the background, and take the middle of the
+     * next shape. Falls back to 0.875 of the width (the phone's spot).
+     */
+    private static float pinX(Bitmap bmp, TextFinder.Line open) {
+        if (bmp == null) return 0.875f;
+        int w = bmp.getWidth(), y = (int) open.box.centerY();
+        if (y < 0 || y >= bmp.getHeight()) return 0.875f;
+        int bg = bmp.getPixel(w - 3, y);
+        int state = 0, start = -1;
+        for (int x = (int) open.box.right; x < w; x++) {
+            boolean isBg = near(bmp.getPixel(x, y), bg);
+            if (state == 0 && isBg) state = 1;                       // left the OPEN button
+            else if (state == 1 && !isBg) { state = 2; start = x; }  // reached the pin
+            else if (state == 2 && isBg) {
+                if (x - start >= 0.03f * w) return (start + x) / 2f / w;
+                state = 1;                                            // a speck, keep going
+            }
+        }
+        return 0.875f;
+    }
+
+    private static boolean near(int a, int b) {
+        return Math.abs(android.graphics.Color.red(a) - android.graphics.Color.red(b)) < 18
+                && Math.abs(android.graphics.Color.green(a) - android.graphics.Color.green(b)) < 18
+                && Math.abs(android.graphics.Color.blue(a) - android.graphics.Color.blue(b)) < 18;
+    }
+
     private int openGift(TextFinder.Line open, int screenH) throws Abort {
         // Pin and unpin the postcard (the pin right of OPEN), as in the user's flow.
-        float pinY = open.box.centerY() / screenH;
-        g.tapAt(0.875f, pinY);
+        float pinY = open.box.centerY() / screenH; // measured on this screen
+        float pinX = pinX(shot(), open);
+        g.tapRel(pinX, pinY);
         pause(1300);
-        g.tapAt(0.875f, pinY);
+        g.tapRel(pinX, pinY);
         pause(1500);
         g.tap(open.box);
         pause(1500);
