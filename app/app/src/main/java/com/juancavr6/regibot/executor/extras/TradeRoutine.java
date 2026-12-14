@@ -86,7 +86,9 @@ public class TradeRoutine extends Routine {
                 pause(1500);
                 g.tapAt(0.5f, 0.94f); // close the received Pokémon's page
                 pause(2000);
-            } else if ((l = button(r, "CONFIRM", 0.35f, 0.65f)) != null && !shows(r, "CONFIRMED")) {
+            } else if ((l = button(r, "CONFIRM", 0.35f, 0.65f)) != null && button(r, "CANCEL", 0.30f, 0.75f) == null) {
+                // Our own button reads exactly CONFIRM until we tap it; then it reads CONFIRMED
+                // and CANCEL appears. The other trainer's "CONFIRMED" label must not stop us.
                 step = "confirm";
                 g.tap(l.box);
                 pause(2000);
