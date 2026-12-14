@@ -48,6 +48,9 @@ public class RecyclerAdapterMenuPriority extends RecyclerView.Adapter<RecyclerAd
         holder.image_element.setImageResource(context.getResources().getIdentifier(
                 element.getIconDrawableName(), "drawable", context.getPackageName()));
         holder.text_nombre.setText(context.getString(element.getNameSource()));
+        // Drop the listener of the row this view showed before (views are reused while scrolling),
+        // or setChecked below would switch that other task on or off.
+        holder.switch_element.setOnCheckedChangeListener(null);
         holder.switch_element.setChecked(element.isEnabled());
 
 

@@ -13,7 +13,8 @@ public class SettingsController {
     private static SettingsController instance;
     private final SettingsValuesProvider settingsValuesProvider;
 
-    private static final List<String> priorityObjectList = new ArrayList<>();
+    // Copy-on-write: the bot loop reads it while the home screen may change it.
+    private static final List<String> priorityObjectList = new java.util.concurrent.CopyOnWriteArrayList<>();
     private List<UIActionElement> UIPriorityList = new ArrayList<>();
 
     private boolean fastCatch;
@@ -155,6 +156,7 @@ public class SettingsController {
     public void setUIPriorityList(List<UIActionElement> UIPriorityList) {
         this.UIPriorityList = UIPriorityList;
         settingsValuesProvider.setUiPriorityList(UIPriorityList);
+        initializePriorityList(UIPriorityList); // a switch changed while running counts straight away
     }
 
     public boolean shouldFastCatch() {
