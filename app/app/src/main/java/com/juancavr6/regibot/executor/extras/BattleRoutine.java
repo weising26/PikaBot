@@ -171,8 +171,9 @@ public class BattleRoutine extends Routine {
     /** Fast attacks: where the user taps (65%, 75%), about six times a second. */
     private static final float ROCKET_TAP_X = 0.65f, ROCKET_TAP_Y = 0.75f;
     /** Charged move buttons; the top half of a ready button is bright (about 200-255), a charging one dark (under 130). */
-    private static final float ROCKET_CHARGED_Y = 0.875f, ROCKET_READY = 170f;
-    private static final float[] ROCKET_CHARGED_X = {0.31f, 0.69f};
+    private static final float ROCKET_CHARGED_Y = 0.875f, ROCKET_READY = 120f; // not ready ~50-60, ready 140-255
+    // Left and right buttons for two charged moves; a Pokémon with one move has it in the middle.
+    private static final float[] ROCKET_CHARGED_X = {0.31f, 0.69f, 0.50f};
 
     /**
      * Grunt screen: BATTLE. Party: USE THIS PARTY. Fight: fast-attack taps; when a charged move
@@ -243,23 +244,39 @@ public class BattleRoutine extends Routine {
                 over = true;
             }
             if (over) {
-                // Speech and summary screens move on with a tap; nothing here costs anything.
+                // The summary waits on its RESCUE POKÉMON button; it leads to the catch.
+                TextFinder.Line rescue = r.findContaining(Collections.singletonList("RESCUE"));
+                if (rescue != null) {
+                    Log.i(tag, "RESCUE POKÉMON");
+                    g.tap(rescue.box);
+                    pause(3000);
+                    continue;
+                }
+                // Speech and other summary screens move on with a tap; nothing here costs anything.
                 g.tapAt(0.5f, 0.5f);
                 pause(2000);
                 continue;
             }
 
             int ready = -1;
+            float chargedY = g.ay(ROCKET_CHARGED_Y);
             for (int i = 0; i < ROCKET_CHARGED_X.length; i++) {
-                if (ScreenColors.brightness(bmp, ROCKET_CHARGED_X[i], ROCKET_CHARGED_Y, 0.012f) > ROCKET_READY) {
+                if (ScreenColors.brightness(bmp, ROCKET_CHARGED_X[i], chargedY, 0.012f) > ROCKET_READY) {
                     ready = i;
                     break;
                 }
             }
             if (ready >= 0) {
                 started = true;
-                Log.i(tag, "charged move " + (ready + 1) + " ready");
-                g.tapAt(ROCKET_CHARGED_X[ready], ROCKET_CHARGED_Y);
+                float x = ROCKET_CHARGED_X[ready];
+                // Prefer the move marked SUPER EFFECTIVE (written under its button), if it is ready.
+                TextFinder.Line se = ocr.read(bmp).findContaining(java.util.Collections.singletonList("SUPER EFFECTIVE"));
+                if (se != null && se.box.centerY() / bmp.getHeight() > 0.7f) {
+                    float sx = se.box.centerX() / bmp.getWidth();
+                    if (ScreenColors.brightness(bmp, sx, chargedY, 0.012f) > ROCKET_READY) x = sx;
+                }
+                Log.i(tag, "charged move ready at x " + x + (se != null ? " (super effective shown)" : ""));
+                g.tapRel(x, chargedY);
                 pause(1200);
                 g.zigzagAt(0.66f, 0.80f, 20, 5000);
                 pause(1000);
