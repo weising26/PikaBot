@@ -102,6 +102,7 @@ public class ExtrasSettings {
     public static final String BUDDY_BERRY = "extra_buddy_berry";
     public static final String ROUTE_NAME = "extra_route_name";
     public static final String EXCELLENT = "extra_excellent_throw";
+    public static final String TRADE_COUNT = "extra_trade_count";
     public static final String GOPLUS_INTERVAL = "extra_goplus_interval";
 
     public static final String BATTLE_ATTACKER_SLOT = "extra_battle_attacker_slot";
@@ -174,6 +175,7 @@ public class ExtrasSettings {
         range(RESEARCH_KEEP, 0, 3, "");
         range(GYM_DEFENDERS, 1, 10, "");
         range(GOPLUS_INTERVAL, 5, 600, " s");
+        range(TRADE_COUNT, 1, 100, "");
         range(BATTLE_ATTACKER_SLOT, 1, 3, "");
         range(BATTLE_DEFENDER_SLOT, 1, 3, "");
         range(BATTLE_MAX_MINUTES, 1, 15, " min");
@@ -204,6 +206,7 @@ public class ExtrasSettings {
     public boolean buddyEnabled() { return prefs.getBoolean(BUDDY_ENABLED, false); }
     public long buddyIntervalMs() { return getInt(BUDDY_INTERVAL, 120) * 60_000L; }
     public int buddyTreats() { return getInt(BUDDY_TREATS, 3); }
+    public int tradeCount() { return getInt(TRADE_COUNT, 100); }
     public boolean excellentThrows() { return prefs.getBoolean(EXCELLENT, true); }
     public String routeName() { return prefs.getString(ROUTE_NAME, "HappyNortonWorkout").trim(); }
     public String buddyBerry() { return prefs.getString(BUDDY_BERRY, "Nanab Berry").trim(); }

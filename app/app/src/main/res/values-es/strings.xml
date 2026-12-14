@@ -236,6 +236,10 @@
     <string name="extras_title_throws">Lanzamientos</string>
     <string name="extras_excellent">Buscar lanzamientos Excelentes</string>
     <string name="extras_desc_excellent">Espera a que el círculo de color baje del 25% y lanza a su centro (hasta 5 s por lanzamiento; la captura rápida se omite)</string>
+    <string name="battle_trade">Intercambiar con este amigo (local)</string>
+    <string name="extras_title_trade">Intercambios</string>
+    <string name="extras_trade_count">Intercambios por vez</string>
+    <string name="extras_desc_trade_count">Empieza en el perfil del amigo con tu búsqueda ya puesta; PikaBot intercambia el primer Pokémon y omite los que serían intercambio especial. Úsalo en los dos teléfonos.</string>
     <string name="route_button">Iniciar ruta</string>
     <string name="extras_title_route">Rutas</string>
     <string name="extras_route_name">Ruta a iniciar</string>

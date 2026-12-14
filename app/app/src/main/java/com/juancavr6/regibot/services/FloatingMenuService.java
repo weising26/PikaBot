@@ -243,12 +243,12 @@ public class FloatingMenuService extends Service implements View.OnClickListener
             return;
         }
         String[] choices = {getString(R.string.battle_raid), getString(R.string.battle_max),
-                getString(R.string.battle_rocket), getString(R.string.battle_rewards), getString(R.string.battle_gifts), getString(R.string.battle_research), getString(R.string.battle_buddy), getString(R.string.battle_stop)};
+                getString(R.string.battle_rocket), getString(R.string.battle_rewards), getString(R.string.battle_gifts), getString(R.string.battle_research), getString(R.string.battle_buddy), getString(R.string.battle_trade), getString(R.string.battle_stop)};
         android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(
                 new android.view.ContextThemeWrapper(this, android.R.style.Theme_DeviceDefault_Dialog_Alert))
                 .setTitle(R.string.battle_title)
                 .setItems(choices, (d, which) -> {
-                    if (which == 7) {
+                    if (which == 8) {
                         service.actionLoop.stopBattle();
                         return;
                     }
@@ -259,7 +259,8 @@ public class FloatingMenuService extends Service implements View.OnClickListener
                             : which == 3 ? com.juancavr6.regibot.executor.extras.BattleRoutine.REWARDS
                             : which == 4 ? com.juancavr6.regibot.executor.extras.BattleRoutine.GIFTS
                             : which == 5 ? com.juancavr6.regibot.executor.extras.BattleRoutine.RESEARCH
-                            : com.juancavr6.regibot.executor.extras.BattleRoutine.BUDDY);
+                            : which == 6 ? com.juancavr6.regibot.executor.extras.BattleRoutine.BUDDY
+                            : com.juancavr6.regibot.executor.extras.BattleRoutine.TRADE);
                     if (!isRunning) {
                         isRunning = true;
                         updateMainButton();

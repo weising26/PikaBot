@@ -41,6 +41,20 @@ Turn each one on under **Parameters**.
   - It leaves your saved rewards at the top alone: by default the first CLAIM REWARD is kept, and claiming starts below it. Set how many under **Parameters › Today's research**.
   - It stops when Today has nothing left to claim.
 
+- **Trade with this friend (local).** Run it on **both phones**, each on the other's friend profile, with your search already set.
+  - Each PikaBot only reacts to its own screen; the game keeps the two phones in step ("Waiting for…"). They don't talk to each other.
+  - LOCAL TRADE › the **first** Pokémon in your search › NEXT › CONFIRM › close the received Pokémon › again.
+  - "Are you sure you want to trade this Pokémon?" (special background or special trade) gets **NO** and the next Pokémon is used, so special trades stay for your legendaries. It never taps CANCEL.
+  - Stops after **Parameters › Trading › Trades per run** (up to 100), or as soon as either phone has nothing left: the empty one backs out of the trade, and the other stops when the trainer leaves or doesn't reply for a minute.
+
+### Route button
+- The **green flag** on the bar starts your route: Nearby › Routes › See nearby routes › Known (then All) › your route › **FOLLOW**.
+- Set the route's name under **Parameters › Routes** (default HappyNortonWorkout). You end the route yourself.
+
+### Excellent throws
+- **Parameters › Throws › Aim for Excellent throws** (on by default). The coloured circle shrinks from full to about 14% in about 2 seconds, then jumps back; it freezes when the ball is flicked.
+- PikaBot takes two screenshots of the circle, works out when it will be at about 20% (Excellent is under 25%) and flicks at its centre then. If it can't follow the circle within 5 seconds (hidden while the Pokémon attacks or moves), it throws normally. Fast catch is skipped while this is on.
+
 ### Team GO Rocket
 - With **Spin Rocket stop** on in Priority order, PikaBot taps a Rocket-invaded PokéStop on the map and fights the grunt by itself: it moves the speech on, taps BATTLE and USE THIS PARTY, attacks, uses shields and catches the Shadow Pokémon.
 - You can also start a fight you've opened yourself from the red battle button › **Team GO Rocket battle on screen**.

@@ -50,6 +50,8 @@ public class BattleRoutine extends Routine {
     public static final int BUDDY = 7;
     /** Not a battle: start the user's route (see RouteRoutine). */
     public static final int ROUTE = 8;
+    /** Not a battle: local trades with the friend whose profile is open (see TradeRoutine). */
+    public static final int TRADE = 9;
 
     /** Meter share at which to tap in small bursts (the label then says "ALMOST FULL!"). */
     private static final float METER_SLOW = 0.95f;

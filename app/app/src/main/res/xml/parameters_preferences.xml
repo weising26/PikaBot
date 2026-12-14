@@ -234,6 +234,16 @@
             android:defaultValue="true" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/extras_title_trade">
+        <EditTextPreference
+            android:key="extra_trade_count"
+            android:title="@string/extras_trade_count"
+            android:summary="@string/extras_desc_trade_count"
+            android:dialogTitle="@string/displayText_enter"
+            android:inputType="number"
+            android:defaultValue="100" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/extras_title_route">
         <EditTextPreference
             android:key="extra_route_name"
