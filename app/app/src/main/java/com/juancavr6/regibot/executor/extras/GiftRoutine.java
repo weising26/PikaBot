@@ -132,9 +132,14 @@ public class GiftRoutine extends Routine {
 
             // Next friend: swipe across the Level / Friendship row. Its height differs between
             // phones and tablets, so find it on screen ("Level 71", "FRIENDSHIP LEVEL").
-            float rowY = levelRow(read());
-            if (rowY > 0) g.swipeRel(0.86f, rowY, 0.14f, rowY, 300);
-            else g.swipeAt(0.86f, 0.577f, 0.14f, 0.577f, 300);
+            if (g.k() == 1f) {
+                g.swipeAt(0.86f, 0.577f, 0.14f, 0.577f, 300); // phones: works as is
+            } else {
+                // Tablets: the user swipes just above the SEND GIFT / TRADE icons (the Level
+                // row there is still on the Pokémon, which only turns it round).
+                float y = swipeRowTablet(read());
+                g.swipeRel(0.86f, y, 0.06f, y + 0.04f, 300);
+            }
             pause(2000);
         }
 
@@ -369,6 +374,14 @@ public class GiftRoutine extends Routine {
         }
         Log.w(tag, "could not get back to the friend's profile");
         return null;
+    }
+
+    /** Tablets: 0.12 of the height above the SEND GIFT label (0.81 if it is not read). */
+    private float swipeRowTablet(TextFinder.Result r) {
+        TextFinder.Line send = r.findExact(s.words(ExtrasSettings.TEXT_SEND_GIFT));
+        if (send == null) return 0.81f;
+        float y = send.box.centerY() / r.height - 0.12f;
+        return Math.max(0.70f, Math.min(0.85f, y));
     }
 
     /** Height share of the friend's Level / Friendship row, or -1 if not read. */
