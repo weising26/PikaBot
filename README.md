@@ -41,6 +41,7 @@ Turn each one on under **Parameters**.
   - It leaves your saved rewards at the top alone: by default the first CLAIM REWARD is kept, and claiming starts below it. Set how many under **Parameters › Today's research**.
   - It stops when Today has nothing left to claim.
 
+- **Feed berries in this gym.** Open a gym (its overview or a defender), then start it: up to 10 berries to each defender and a swipe to the next, up to 6. The berry (Razz, Pinap, Nanab) is confirmed by its count before the first tap and again whenever the number jumps, so Golden Razz and Silver Pinap are never fed. Gyms with a raid are skipped.
 - **Trade with this friend (local).** Run it on **both phones**, each on the other's friend profile, with your search already set.
   - Each PikaBot only reacts to its own screen; the game keeps the two phones in step ("Waiting for…"). They don't talk to each other.
   - LOCAL TRADE › the **first** Pokémon in your search › NEXT › CONFIRM › close the received Pokémon › again.
