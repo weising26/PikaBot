@@ -115,8 +115,8 @@
     <string name="extras_title_goplus">GO Plus</string>
     <string name="extras_goplus_enabled">Reconectar GO Plus</string>
     <string name="extras_desc_goplus_enabled">Toca el icono de GO Plus en el mapa cuando se vuelve gris</string>
-    <string name="extras_goplus_interval">Comprobar cada (segundos)</string>
-    <string name="extras_desc_goplus_interval">Tiempo entre dos comprobaciones del icono</string>
+    <string name="extras_goplus_interval">Comprobar cada (minutos)</string>
+    <string name="extras_desc_goplus_interval">Tiempo entre dos comprobaciones del icono (1–240). También en modo solo manual.</string>
     <string name="extras_goplus_grey">Límite de gris (%)</string>
     <string name="extras_desc_goplus_grey">El icono cuenta como gris cuando tiene menos color que este porcentaje. Súbelo si no detecta el gris; bájalo si toca un icono conectado.</string>
     <string name="extras_title_words">Palabras en pantalla</string>
@@ -150,6 +150,11 @@
     <string name="battle_rewards">Atrapar Pokémon de recompensa (reclamar todo, Pinia primero)</string>
     <string name="battle_gifts">Abrir y enviar regalos ahora</string>
     <string name="battle_research">Reclamar y atrapar la investigación de hoy</string>
+    <string name="battle_bag">Limpiar la mochila ahora</string>
+    <string name="extras_dim_screen">Atenuar la pantalla mientras funciona</string>
+    <string name="extras_desc_dim_screen">Baja el brillo mientras PikaBot funciona para que el teléfono se caliente menos; vuelve al pausar (subir volumen o la barra).</string>
+    <string name="extras_manual_only">Solo manual</string>
+    <string name="extras_desc_manual_only">PikaBot no hace nada por sí solo: sin tareas automáticas ni escaneo del mapa, así el teléfono se calienta menos. Empieza todo desde el botón rojo de batalla.</string>
     <string name="battle_stop">Parar combate / captura de recompensas</string>
     <string name="extras_word_claim_all">Reclamar todas las recompensas</string>
     <string name="extras_word_start_encounter">Empezar un encuentro de recompensa</string>

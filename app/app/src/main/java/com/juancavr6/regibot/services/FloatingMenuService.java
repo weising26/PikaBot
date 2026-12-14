@@ -227,6 +227,10 @@ public class FloatingMenuService extends Service implements View.OnClickListener
 
     @Override
     public void onDestroy() {
+        if (dimView != null && mWindowManager != null) {
+            try { mWindowManager.removeView(dimView); } catch (RuntimeException ignored) { }
+            dimView = null;
+        }
         instance = null;
         if (ActionService.instance != null) {
             ActionService.instance.handleAction("destroy");
@@ -293,12 +297,12 @@ public class FloatingMenuService extends Service implements View.OnClickListener
             return;
         }
         String[] choices = {getString(R.string.battle_raid), getString(R.string.battle_max),
-                getString(R.string.battle_rocket), getString(R.string.battle_rewards), getString(R.string.battle_gifts), getString(R.string.battle_research), getString(R.string.battle_buddy), getString(R.string.battle_trade), getString(R.string.battle_gym_here), getString(R.string.battle_stop)};
+                getString(R.string.battle_rocket), getString(R.string.battle_rewards), getString(R.string.battle_gifts), getString(R.string.battle_research), getString(R.string.battle_buddy), getString(R.string.battle_trade), getString(R.string.battle_gym_here), getString(R.string.battle_bag), getString(R.string.battle_stop)};
         android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(
                 new android.view.ContextThemeWrapper(this, android.R.style.Theme_DeviceDefault_Dialog_Alert))
                 .setTitle(R.string.battle_title)
                 .setItems(choices, (d, which) -> {
-                    if (which == 9) {
+                    if (which == 10) {
                         service.actionLoop.stopBattle();
                         return;
                     }
@@ -311,7 +315,8 @@ public class FloatingMenuService extends Service implements View.OnClickListener
                             : which == 5 ? com.juancavr6.regibot.executor.extras.BattleRoutine.RESEARCH
                             : which == 6 ? com.juancavr6.regibot.executor.extras.BattleRoutine.BUDDY
                             : which == 7 ? com.juancavr6.regibot.executor.extras.BattleRoutine.TRADE
-                            : com.juancavr6.regibot.executor.extras.BattleRoutine.GYM_HERE);
+                            : which == 8 ? com.juancavr6.regibot.executor.extras.BattleRoutine.GYM_HERE
+                            : com.juancavr6.regibot.executor.extras.BattleRoutine.BAG);
                     if (!isRunning) {
                         isRunning = true;
                         updateMainButton();
@@ -337,7 +342,35 @@ public class FloatingMenuService extends Service implements View.OnClickListener
         }
     }
 
+    /** A 1-pixel window whose brightness override turns the backlight down while running. */
+    private View dimView;
+
+    private void updateDim() {
+        if (mWindowManager == null) return;
+        boolean want = isRunning && new com.juancavr6.regibot.controller.ExtrasSettings(this).dimScreen();
+        try {
+            if (want && dimView == null) {
+                dimView = new View(this);
+                WindowManager.LayoutParams p = new WindowManager.LayoutParams(1, 1,
+                        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                                | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                                | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                        android.graphics.PixelFormat.TRANSLUCENT);
+                p.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
+                p.screenBrightness = 0.02f;
+                mWindowManager.addView(dimView, p);
+            } else if (!want && dimView != null) {
+                mWindowManager.removeView(dimView);
+                dimView = null;
+            }
+        } catch (RuntimeException e) {
+            dimView = null;
+        }
+    }
+
     private void updateMainButton() {
+        updateDim();
         if(!isRunning){
             mainButton.setCardBackgroundColor(Color.parseColor("#979797"));
             mainIcon.setImageResource(android.R.drawable.ic_media_play);

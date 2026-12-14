@@ -141,8 +141,8 @@
     <string name="extras_title_goplus">GO Plus</string>
     <string name="extras_goplus_enabled">Reconnect GO Plus</string>
     <string name="extras_desc_goplus_enabled">Tap the GO Plus icon on the map when it turns grey</string>
-    <string name="extras_goplus_interval">Check every (seconds)</string>
-    <string name="extras_desc_goplus_interval">Time between two looks at the icon</string>
+    <string name="extras_goplus_interval">Check every (minutes)</string>
+    <string name="extras_desc_goplus_interval">Time between two looks at the icon (1–240). Also checked in Manual only mode.</string>
     <string name="extras_goplus_grey">Grey limit (%)</string>
     <string name="extras_desc_goplus_grey">The icon counts as grey when less than this share of it is coloured. Raise it if a grey icon is missed; lower it if the bot taps a connected icon.</string>
     <string name="extras_title_words">Words on screen</string>
@@ -176,6 +176,11 @@
     <string name="battle_rewards">Catch reward Pokémon (claim all, Pinap first)</string>
     <string name="battle_gifts">Open and send gifts now</string>
     <string name="battle_research">Claim and catch Today\'s research</string>
+    <string name="battle_bag">Clean up bag now</string>
+    <string name="extras_dim_screen">Dim the screen while running</string>
+    <string name="extras_desc_dim_screen">Turns the backlight down while PikaBot runs, to keep the phone cooler; it comes back when you pause (Volume Up or the bar).</string>
+    <string name="extras_manual_only">Manual only</string>
+    <string name="extras_desc_manual_only">PikaBot does nothing by itself: no automatic tasks and no map scanning, so the phone stays cooler. Start everything from the red battle button.</string>
     <string name="battle_stop">Stop battle / reward catching</string>
     <string name="extras_word_claim_all">Claim all rewards</string>
     <string name="extras_word_start_encounter">Start a reward encounter</string>
