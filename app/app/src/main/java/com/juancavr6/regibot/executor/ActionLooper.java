@@ -199,6 +199,11 @@ public class ActionLooper implements Runnable {
             Log.d(TAG,"run(): Proceeding with: " + model_map.getClassName(objectMatchIndex));
             performActionTap(model_map.getBoundingBox(objectMatchIndex));
             synchronized(lock){lock.wait(controller.getWaitTimeout());}
+            if (extras != null && "rocket_pokestop".equals(model_map.getClassName(objectMatchIndex))) {
+                // A Team GO Rocket stop ("Spin Rocket stop" in Priority order): fight the grunt.
+                Log.d(TAG, "run(): Rocket stop tapped; starting the Rocket battle");
+                extras.runBattle(com.juancavr6.regibot.executor.extras.BattleRoutine.ROCKET);
+            }
         }
     }
     private void taskPokestopScreen() throws InterruptedException{

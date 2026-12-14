@@ -71,11 +71,11 @@ public class BattleRoutine extends Routine {
         stopRequested = false;
         active = 1; // the party lead goes in first
         try {
-            toast(mode == MAX_BATTLE ? "RegiBot: Max Battle" : mode == ROCKET ? "RegiBot: Rocket battle" : "RegiBot: raid");
+            toast(mode == MAX_BATTLE ? "PikaBot: Max Battle" : mode == ROCKET ? "PikaBot: Rocket battle" : "PikaBot: raid");
             if (mode == ROCKET) rocketFight();
             else fight(mode);
         } catch (Abort a) {
-            toast("RegiBot: battle stopped");
+            toast("PikaBot: battle stopped");
         } catch (RuntimeException e) {
             CrashLogger.logCrash(e);
             Log.e(tag, "failed", e);
@@ -87,7 +87,7 @@ public class BattleRoutine extends Routine {
         while (System.currentTimeMillis() < end) {
             Bitmap bmp = shot();
             if ("encounterScreen".equals(looper.classifyScreen(bmp))) {
-                toast("RegiBot: catching");
+                toast("PikaBot: catching");
                 return; // the normal loop catches it
             }
             TextFinder.Result r = read(bmp);
@@ -155,7 +155,7 @@ public class BattleRoutine extends Routine {
                 tapSpot(Anchor.PURIFIED_GEM);
             }
         }
-        toast("RegiBot: battle time limit reached");
+        toast("PikaBot: battle time limit reached");
     }
 
     // ---- Team GO Rocket (from a recorded grunt battle on the user's phone) ----
@@ -174,12 +174,22 @@ public class BattleRoutine extends Routine {
      * "Bonus Challenge" catch screen, where the normal loop catches the Shadow Pokémon.
      */
     private void rocketFight() throws Abort {
-        long end = System.currentTimeMillis() + s.battleMaxMs();
-        boolean over = false;
+        long start = System.currentTimeMillis();
+        long end = start + s.battleMaxMs();
+        boolean over = false, started = false;
+        pause(800); // let PikaBot's own menu close before reading the screen
         while (System.currentTimeMillis() < end) {
             Bitmap bmp = shot();
-            if ("encounterScreen".equals(looper.classifyScreen(bmp))) {
-                toast("RegiBot: catching");
+            String cls = looper.classifyScreen(bmp);
+            // The image model sometimes calls the battle arena a catch screen; only trust it
+            // once the win screens have been seen, so the fight never stops halfway.
+            if (over && "encounterScreen".equals(cls)) {
+                toast("PikaBot: catching");
+                return;
+            }
+            if (!started && System.currentTimeMillis() - start > 15000) {
+                // No grunt here (already beaten, or a plain PokéStop): leave it to the normal loop.
+                Log.i(tag, "no grunt battle started; leaving");
                 return;
             }
             TextFinder.Result r = read(bmp);
@@ -193,20 +203,30 @@ public class BattleRoutine extends Routine {
                     if (notNow != null) g.tap(notNow.box);
                 }
                 pause(1500);
+                started = true;
                 continue;
             }
             TextFinder.Line party = r.findContaining(Collections.singletonList("USE THIS PARTY"));
             if (party != null) {
                 g.tap(party.box);
                 pause(3000);
+                started = true;
                 continue;
             }
             if (!over) {
+                // The grunt's BATTLE button is in the lower half (the "Battle" heading of
+                // PikaBot's own menu is not).
                 TextFinder.Line battle = r.findExact(Collections.singletonList("BATTLE"));
-                if (battle != null) {
+                if (battle != null && battle.box.centerY() > 0.5f * r.height) {
                     Log.i(tag, "grunt screen: BATTLE");
                     g.tap(battle.box);
                     pause(3000);
+                    continue;
+                }
+                if (!started && r.contains(java.util.Arrays.asList("GRUNT", "TEAM GO ROCKET"))) {
+                    // The grunt is still talking: a tap moves the speech on to BATTLE.
+                    g.tapRel(0.5f, 0.45f);
+                    pause(1200);
                     continue;
                 }
             }
@@ -229,6 +249,7 @@ public class BattleRoutine extends Routine {
                 }
             }
             if (ready >= 0) {
+                started = true;
                 Log.i(tag, "charged move " + (ready + 1) + " ready");
                 g.tapRel(ROCKET_CHARGED_X[ready], ROCKET_CHARGED_Y);
                 pause(1200);
@@ -236,13 +257,18 @@ public class BattleRoutine extends Routine {
                 pause(1000);
                 continue;
             }
+            if (!started && !"areneScreen".equals(cls) && !"encounterScreen".equals(cls)) {
+                pause(800); // not in the fight yet; don't tap the map or a menu
+                continue;
+            }
+            started = true;
             for (int i = 0; i < 8; i++) {
                 checkActive();
                 g.tapRel(ROCKET_TAP_X, ROCKET_TAP_Y);
                 pause(140);
             }
         }
-        toast("RegiBot: battle time limit reached");
+        toast("PikaBot: battle time limit reached");
     }
 
     /** Swipes sideways across the arena when an attack is coming (three stripes over the boss). */
@@ -318,7 +344,7 @@ public class BattleRoutine extends Routine {
 
     /** Taps through the result and bonus-ball screens until the catch screen (or the map). */
     private void tapThroughToCatch() throws Abort {
-        toast("RegiBot: battle over");
+        toast("PikaBot: battle over");
         for (int i = 0; i < 40; i++) {
             Bitmap b = shot();
             String screen = looper.classifyScreen(b);

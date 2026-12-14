@@ -41,6 +41,10 @@ Turn each one on under **Parameters**.
   - It leaves your saved rewards at the top alone: by default the first CLAIM REWARD is kept, and claiming starts below it. Set how many under **Parameters › Today's research**.
   - It stops when Today has nothing left to claim.
 
+### Team GO Rocket
+- With **Spin Rocket stop** on in Priority order, PikaBot taps a Rocket-invaded PokéStop on the map and fights the grunt by itself: it moves the speech on, taps BATTLE and USE THIS PARTY, attacks, uses shields and catches the Shadow Pokémon.
+- You can also start a fight you've opened yourself from the red battle button › **Team GO Rocket battle on screen**.
+
 ### Pausing
 - **Volume Up** pauses PikaBot at any time, including while gifts, bag cleanup or gym berries hide the bar. It also stops a battle or reward catching. When PikaBot isn't running, Volume Up works as normal.
 - The ⏸ button on the bar does the same while the bar is showing.
