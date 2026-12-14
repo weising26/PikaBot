@@ -98,6 +98,17 @@ public class Gestures {
      * Rubs back and forth over one spot, like the user petting their buddy: short diagonal strokes
      * between (cx-dx, cy+dy) and (cx+dx, cy-dy), one finger kept down the whole time.
      */
+    /** Starts a rub (see rubRel) and returns straight away, so the screen can be watched meanwhile. */
+    public boolean rubRelAsync(float cx, float cy, float dx, float dy, int passes, long durationMs) {
+        int w = width(), h = height(); Path p = new Path(); p.moveTo(cx*w, cy*h);
+        for (int i = 0; i < passes; i++) { float sg = (i % 2 == 0) ? -1f : 1f; p.lineTo((cx + sg*dx)*w, (cy - sg*dy)*h); }
+        p.lineTo(cx*w, cy*h);
+        GestureDescription gesture = new GestureDescription.Builder()
+                .addStroke(new GestureDescription.StrokeDescription(p, 0, Math.max(1, durationMs)))
+                .build();
+        return service.dispatchGesture(gesture, null, null);
+    }
+
     public boolean rubRel(float cx, float cy, float dx, float dy, int passes, long durationMs) {
         int w = width(), h = height();
         Path p = new Path();
