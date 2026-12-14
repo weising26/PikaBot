@@ -94,6 +94,22 @@ public class Gestures {
         return stroke(p, durationMs);
     }
 
+    /**
+     * Rubs back and forth over one spot, like the user petting their buddy: short diagonal strokes
+     * between (cx-dx, cy+dy) and (cx+dx, cy-dy), one finger kept down the whole time.
+     */
+    public boolean rubRel(float cx, float cy, float dx, float dy, int passes, long durationMs) {
+        int w = width(), h = height();
+        Path p = new Path();
+        p.moveTo(cx * w, cy * h);
+        for (int i = 0; i < passes; i++) {
+            float s = (i % 2 == 0) ? -1f : 1f;
+            p.lineTo((cx + s * dx) * w, (cy - s * dy) * h);
+        }
+        p.lineTo(cx * w, cy * h);
+        return stroke(p, durationMs);
+    }
+
     public void back() {
         service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK);
     }

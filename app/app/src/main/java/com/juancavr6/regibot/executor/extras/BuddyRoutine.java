@@ -16,9 +16,11 @@ import java.util.Collections;
  * map › tap the buddy next to the avatar › buddy menu with PLAY!, QUICK TREAT and Today's
  * activities (a row of hearts each: pink = earned).
  * - Treat: QUICK TREAT › berry list (same layout as the catch screen) › tap the berry's
- *   picture › flick it up to the buddy (the user's swipe 0.55,0.84 → 0.60,0.46). Repeated
- *   while the berry count drops, up to the set number. Golden Razz / Silver Pinap never.
- * - Play: PLAY! › rub the buddy (about 6 s) until a heart shows.
+ *   picture › flick it up to the buddy (the user's swipe 0.55,0.84 → 0.60,0.46). The list comes
+ *   back about 5 s after the buddy eats; repeated while the berry count drops, up to the set
+ *   number. Golden Razz / Silver Pinap never.
+ * - Play: PLAY! › rub the buddy like the user: short diagonal strokes over its middle
+ *   (0.46,0.58 ↔ 0.58,0.52), about 8 a second for 6 s; twice if the heart did not turn pink.
  * - Snapshot: in play, the camera button (0.50, 0.92) › photo › close it at the top left.
  * Each part is skipped when its heart in Today's activities is already pink.
  */
@@ -74,16 +76,21 @@ public class BuddyRoutine extends Routine {
         }
 
         if (!play || !snap) {
-            TextFinder.Line playBtn = r.findContaining(Collections.singletonList("PLAY"));
-            if (playBtn == null || playBtn.box.centerY() > 0.6f * r.height) {
+            TextFinder.Line playBtn = null;
+            for (TextFinder.Line l : r.lines) {
+                if (l.text.startsWith("PLAY") && l.box.centerY() < 0.6f * r.height) { playBtn = l; break; }
+            }
+            if (playBtn == null) {
                 Log.w(tag, "PLAY! not found");
             } else {
                 g.tap(playBtn.box);
                 pause(3500);
                 if (!play) {
-                    // Rub the buddy, like the user (about 6 seconds over its middle).
-                    g.zigzagRel(0.50f, 0.64f, 24, 6000);
-                    pause(3000);
+                    // Pet the buddy like the user: short diagonal strokes over its middle.
+                    g.rubRel(0.52f, 0.55f, 0.06f, 0.03f, 48, 6000);
+                    pause(2500);
+                    g.rubRel(0.52f, 0.55f, 0.06f, 0.03f, 48, 6000);
+                    pause(2500);
                 }
                 if (!snap) {
                     g.tapRel(0.50f, 0.92f); // camera
@@ -140,10 +147,15 @@ public class BuddyRoutine extends Routine {
         }
         int fed = 0, last = -1;
         for (int i = 0; i < s.buddyTreats() + 1; i++) {
-            TextFinder.Result r = read();
+            // After a berry the buddy eats for a few seconds; the berry list comes back after ~5 s.
+            TextFinder.Result r = null;
             TextFinder.Line label = null;
-            for (TextFinder.Line l : r.lines) {
-                if (l.text.equals(want) && !nextToSpecial(r, l)) label = l;
+            for (int wait = 0; wait < 6 && label == null; wait++) {
+                if (wait > 0) pause(1500);
+                r = read();
+                for (TextFinder.Line l : r.lines) {
+                    if (l.text.equals(want) && !nextToSpecial(r, l)) label = l;
+                }
             }
             if (label == null) {
                 Log.w(tag, s.buddyBerry() + " not in the berry list");
@@ -160,7 +172,7 @@ public class BuddyRoutine extends Routine {
             g.tap(label.box.centerX(), label.box.centerY() - 0.065f * r.height);
             pause(1000);
             g.swipeRel(0.55f, 0.84f, 0.60f, 0.46f, 220);
-            pause(3500);
+            pause(3000);
             fed++;
         }
         fed = Math.max(fed, 0);
