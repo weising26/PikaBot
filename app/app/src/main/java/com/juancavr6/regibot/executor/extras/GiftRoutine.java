@@ -130,8 +130,11 @@ public class GiftRoutine extends Routine {
                 if (res == LIMIT) canSend = false;
             }
 
-            // Next friend: swipe across the Level / Friendship area.
-            g.swipeAt(0.86f, 0.577f, 0.14f, 0.577f, 300);
+            // Next friend: swipe across the Level / Friendship row. Its height differs between
+            // phones and tablets, so find it on screen ("Level 71", "FRIENDSHIP LEVEL").
+            float rowY = levelRow(read());
+            if (rowY > 0) g.swipeRel(0.86f, rowY, 0.14f, rowY, 300);
+            else g.swipeAt(0.86f, 0.577f, 0.14f, 0.577f, 300);
             pause(2000);
         }
 
@@ -275,6 +278,16 @@ public class GiftRoutine extends Routine {
         }
         Log.w(tag, "could not get back to the friend's profile");
         return null;
+    }
+
+    /** Height share of the friend's Level / Friendship row, or -1 if not read. */
+    private static float levelRow(TextFinder.Result r) {
+        for (TextFinder.Line l : r.lines) {
+            float y = l.box.centerY() / r.height;
+            if (y < 0.4f || y > 0.9f) continue;
+            if (l.text.matches("LEVEL ?\\d{1,2}") || l.text.contains("FRIENDSHIP LEVEL")) return y;
+        }
+        return -1;
     }
 
     private int sendGift(TextFinder.Result r) throws Abort {
