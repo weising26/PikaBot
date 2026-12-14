@@ -26,6 +26,11 @@ import java.util.List;
  * profile by itself. A sideways swipe across the Level / Friendship area goes to the next
  * friend (higher up it only turns the avatar). Stops when the list wraps around, the swipe
  * no longer moves, the friend limit is hit, or there is nothing left to open or send.
+ *
+ * Opening, from the user's recorded demo: after the search, the sort button (bottom right of
+ * the friend list) › GIFT, so friends with a gift come first. On each gift card: tap the pin
+ * right of OPEN twice (pins the postcard, then "Removed from your Postcard Book"), then OPEN.
+ * Afterwards the sort is put back to FRIENDSHIP LEVEL, the user's default.
  */
 public class GiftRoutine extends Routine {
 
@@ -57,6 +62,7 @@ public class GiftRoutine extends Routine {
     }
 
     private int opened, sent;
+    private boolean sortedByGift;
 
     /**
      * Two passes, as in the user's Automate flows: open gifts from the "interactable" search,
@@ -64,20 +70,22 @@ public class GiftRoutine extends Routine {
      * "giftable", so their waiting gift would never be opened in a single pass).
      */
     private void runSteps() throws Abort {
-        toast("RegiBot: gifts");
+        toast("PikaBot: gifts");
         opened = 0;
         sent = 0;
+        sortedByGift = false;
         if (s.giftsOpen() && s.openedToday() < s.giftsOpenLimit()) {
             pass(s.giftOpenSearch(), true, false);
         }
         if (s.giftsSend()) {
             pass(s.giftSearch(), false, true);
         }
-        toast("RegiBot: opened " + opened + " gift(s), sent " + sent);
+        if (sortedByGift) restoreSort();
+        toast("PikaBot: opened " + opened + " gift(s), sent " + sent);
     }
 
     private void pass(String search, boolean canOpen, boolean canSend) throws Abort {
-        if (!openFirstFriend(search)) {
+        if (!openFirstFriend(search, canOpen)) {
             exitToMap();
             return;
         }
@@ -91,7 +99,7 @@ public class GiftRoutine extends Routine {
             TextFinder.Line open = r.findExact(s.words(ExtrasSettings.TEXT_OPEN));
             if (open != null) {
                 if (canOpen) {
-                    int res = openGift(open);
+                    int res = openGift(open, r.height);
                     if (res == DONE) opened++;
                     if (res == LIMIT || s.openedToday() >= s.giftsOpenLimit()) canOpen = false;
                 } else {
@@ -130,28 +138,9 @@ public class GiftRoutine extends Routine {
         exitToMap();
     }
 
-    /** Map → avatar → FRIENDS tab → friend search → first friend in the list. */
-    private boolean openFirstFriend(String search) throws Abort {
-        tapSpot(Anchor.TRAINER_AVATAR);
-        pause(2500);
-        TextFinder.Result r = read();
-        TextFinder.Line tab = r.findContaining(s.words(ExtrasSettings.TEXT_FRIENDS));
-        if (r.findWord(s.words(ExtrasSettings.TEXT_SEARCH)) != null) {
-            // The game remembers the last tab: the profile can open straight on the friend list.
-            Log.i(tag, "already on the friend list");
-        } else if (tab != null && tab.box.centerY() <= r.height * 0.2f) {
-            g.tap(tab.box);
-        } else if (r.contains(Collections.singletonList("BUDDY"))) {
-            // The profile can open on the Buddy tab, where OCR misses the FRIENDS label;
-            // the tabs sit at the top centre (FRIENDS measured at 0.5, 0.07).
-            Log.i(tag, "FRIENDS label not read, tapping the tab by position");
-            g.tapRel(0.5f, 0.07f);
-        } else {
-            Log.w(tag, "FRIENDS tab not found: " + r);
-            return false;
-        }
-        pause(2000);
-
+    /** Map → avatar → FRIENDS tab → friend search (sorted by gift to open) → first friend. */
+    private boolean openFirstFriend(String search, boolean forOpening) throws Abort {
+        if (!openFriendList()) return false;
         if (!search.isEmpty()) {
             // The list of 600+ friends can take a few seconds to load.
             android.graphics.PointF box = null;
@@ -176,8 +165,66 @@ public class GiftRoutine extends Routine {
                 return false;
             }
         }
+        if (forOpening) {
+            if (sortBy("GIFT", 0.77f)) sortedByGift = true;
+        } else if (sortedByGift) {
+            if (sortBy("FRIENDSHIP LEVEL", 0.69f)) sortedByGift = false;
+        }
         tapSpot(Anchor.FRIEND_FIRST);
         pause(2500);
+        return true;
+    }
+
+    /**
+     * Friend list sort button (bottom right) › one of RECENT, AT A RAID, ONLINE, NAME, NICKNAME,
+     * FRIENDSHIP LEVEL, GIFT, CAN RECEIVE A GIFT. Only taps a row once the menu is seen open.
+     */
+    private boolean sortBy(String option, float fallbackY) throws Abort {
+        g.tapRel(0.86f, 0.94f);
+        pause(1300);
+        TextFinder.Result r = read();
+        if (r.findExact(Collections.singletonList("FRIENDSHIP LEVEL")) == null
+                && r.findExact(Collections.singletonList("NICKNAME")) == null) {
+            Log.w(tag, "sort menu did not open");
+            return false;
+        }
+        TextFinder.Line row = r.findExact(Collections.singletonList(option));
+        if (row != null) g.tap(row.box);
+        else g.tapRel(0.80f, fallbackY);
+        pause(1800);
+        Log.i(tag, "friend list sorted by " + option);
+        return true;
+    }
+
+    /** Puts the friend list back to FRIENDSHIP LEVEL after sorting by GIFT. */
+    private void restoreSort() throws Abort {
+        if (!exitToMap() || !openFriendList()) return;
+        for (int i = 0; i < 4 && read().findWord(s.words(ExtrasSettings.TEXT_SEARCH)) == null; i++) pause(1200);
+        sortBy("FRIENDSHIP LEVEL", 0.69f);
+        exitToMap();
+    }
+
+    /** Map → avatar → FRIENDS tab. */
+    private boolean openFriendList() throws Abort {
+        tapSpot(Anchor.TRAINER_AVATAR);
+        pause(2500);
+        TextFinder.Result r = read();
+        TextFinder.Line tab = r.findContaining(s.words(ExtrasSettings.TEXT_FRIENDS));
+        if (r.findWord(s.words(ExtrasSettings.TEXT_SEARCH)) != null) {
+            // The game remembers the last tab: the profile can open straight on the friend list.
+            Log.i(tag, "already on the friend list");
+        } else if (tab != null && tab.box.centerY() <= r.height * 0.2f) {
+            g.tap(tab.box);
+        } else if (r.contains(Collections.singletonList("BUDDY"))) {
+            // The profile can open on the Buddy tab, where OCR misses the FRIENDS label;
+            // the tabs sit at the top centre (FRIENDS measured at 0.5, 0.07).
+            Log.i(tag, "FRIENDS label not read, tapping the tab by position");
+            g.tapRel(0.5f, 0.07f);
+        } else {
+            Log.w(tag, "FRIENDS tab not found: " + r);
+            return false;
+        }
+        pause(2000);
         return true;
     }
 
@@ -187,7 +234,13 @@ public class GiftRoutine extends Routine {
         return l == null ? "" : l.text;
     }
 
-    private int openGift(TextFinder.Line open) throws Abort {
+    private int openGift(TextFinder.Line open, int screenH) throws Abort {
+        // Pin and unpin the postcard (the pin right of OPEN), as in the user's flow.
+        float pinY = open.box.centerY() / screenH;
+        g.tapRel(0.875f, pinY);
+        pause(1300);
+        g.tapRel(0.875f, pinY);
+        pause(1500);
         g.tap(open.box);
         pause(1500);
         // Tapping the top of the screen skips the gift animation (from the user's flow).
