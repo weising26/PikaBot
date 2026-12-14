@@ -135,23 +135,37 @@ public class BagRoutine extends Routine {
             return false;
         }
 
-        // From 1, one "−" wraps to the full count; then step down by the number to keep.
-        tapSpot(Anchor.DISCARD_MINUS);
-        pause(400);
-        int full = readNumber(read());
-        if (full <= 0 || (count > 0 && full != count)) {
-            Log.w(tag, item + ": full count not read (" + full + ", bag shows " + count + ")");
-            cancel(read());
-            return false;
-        }
-        int toDiscard = full - keep;
-        if (toDiscard <= 0) {
-            cancel(read());
-            return false;
-        }
-        for (int i = 0; i < keep; i++) {
+        int toDiscard;
+        if (count > 0 && count - keep <= count / 2) {
+            // A small amount (e.g. 3 of 205): count up from 1 with "+", not down from the top.
+            toDiscard = count - keep;
+            if (toDiscard <= 0) {
+                cancel(read());
+                return false;
+            }
+            for (int i = 1; i < toDiscard; i++) {
+                tapSpot(Anchor.DISCARD_PLUS);
+                pause(60);
+            }
+        } else {
+            // From 1, one "−" wraps to the full count; then step down by the number to keep.
             tapSpot(Anchor.DISCARD_MINUS);
-            pause(60);
+            pause(400);
+            int full = readNumber(read());
+            if (full <= 0 || (count > 0 && full != count)) {
+                Log.w(tag, item + ": full count not read (" + full + ", bag shows " + count + ")");
+                cancel(read());
+                return false;
+            }
+            toDiscard = full - keep;
+            if (toDiscard <= 0) {
+                cancel(read());
+                return false;
+            }
+            for (int i = 0; i < keep; i++) {
+                tapSpot(Anchor.DISCARD_MINUS);
+                pause(60);
+            }
         }
         pause(500);
 

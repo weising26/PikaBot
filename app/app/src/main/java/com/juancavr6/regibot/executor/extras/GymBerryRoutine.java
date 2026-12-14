@@ -28,10 +28,10 @@ import java.util.Set;
  * lists your defenders by name, each with a heart (pink = motivated, dark = needs berries).
  * Tapping a name opens that gym remotely; tapping a Pokémon there opens the feed screen, with
  * the Pokémon's name at the top, its heart under the CP and a berry ready at the bottom.
- * Swiping sideways moves through all the gym's defenders (other players' too), so the bot
- * swipes until the name at the top is yours. The berry list (bottom left) names each berry;
- * the bot picks the one set in Parameters and flicks it up until the heart is full or the set
- * number of berries is used. Back returns to the top of Today, so it scrolls down again.
+ * Swiping sideways moves through all the gym's defenders (other players' too): the bot feeds
+ * each one up to the set number of berries, then swipes to the next, until the first comes
+ * round again. The berry list (bottom left) names each berry; the bot picks Razz, then Pinap,
+ * then Nanab, and taps the berry to feed it. Back returns to the top of Today, so it scrolls down again.
  *
  * Game limits (from the user): a Pokémon takes at most 10 berries, and at most 10 Pokémon can
  * be fed, in any 30 minutes. The bot never feeds Golden Razz Berries: it only feeds the berry
@@ -70,7 +70,7 @@ public class GymBerryRoutine extends Routine {
 
     private void feedAll() throws Abort {
         if (s.gymBerryList().isEmpty()) {
-            toast("RegiBot: no gym berries set (Golden Razz and Silver Pinap are never used)");
+            toast("PikaBot: no gym berries set (Golden Razz and Silver Pinap are never used)");
             return;
         }
         prune();
@@ -78,7 +78,7 @@ public class GymBerryRoutine extends Routine {
             Log.i(tag, "10 Pokémon fed in the last 30 minutes; waiting");
             return;
         }
-        toast("RegiBot: gym berries");
+        toast("PikaBot: gym berries");
         berryMissing = false;
         Set<String> done = new HashSet<>();
         int fed = 0;
@@ -217,28 +217,38 @@ public class GymBerryRoutine extends Routine {
         g.tap(cp.box.centerX(), cp.box.centerY() + 0.07f * gym.height);
         pause(2500);
 
-        // Swipe through the defenders until the name at the top is this one.
-        TextFinder.Result feedScreen = null;
-        for (int i = 0; i < 7; i++) {
+        // Feed every defender in this gym: up to 10 berries each, then swipe to the next,
+        // until the first one comes round again (a gym holds at most 6).
+        String first = null;
+        int fedHere = 0;
+        for (int i = 0; i < 7 && !berryMissing && fedTimes.size() < MAX_POKEMON_PER_WINDOW; i++) {
             TextFinder.Result r = read();
             TextFinder.Line title = r.topLineIn(0.045f, 0.08f);
-            if (title != null && sameName(title.text, d.name)) {
-                feedScreen = r;
+            if (title == null) {
+                Log.w(tag, "no defender name on the feed screen");
                 break;
+            }
+            if (first == null) first = title.text;
+            else if (sameName(title.text, first)) break; // back at the first defender
+            String key = d.name + "/" + title.text + "/" + i; // this gym, this slot
+            if (feedCurrent(title.text, key) > 0) {
+                fedHere++;
+                fedTimes.add(System.currentTimeMillis());
             }
             // Swipe line from the user's Automate flow (72%,56% to 12%,61%).
             g.swipeRel(0.721f, 0.559f, 0.12f, 0.607f, 300);
             pause(1800);
         }
-        if (feedScreen == null) {
-            Log.w(tag, d.name + " not found in its gym");
-            return false;
-        }
+        Log.i(tag, "fed " + fedHere + " defender(s) in " + d.name + "'s gym");
+        return fedHere > 0;
+    }
 
+    /** Feeds the defender on screen up to the berry limit; returns the berries given. */
+    private int feedCurrent(String name, String key) throws Abort {
         // The user's berries, in order (Razz, Pinap, Nanab): the next one when one runs out.
         List<String> berries = s.gymBerryList();
         int bi = 0, count = 0, given = 0;
-        int allowed = Math.min(s.gymBerries(), berriesLeft(d.name));
+        int allowed = Math.min(s.gymBerries(), berriesLeft(key));
         ExtrasSettings.Spot berry = s.spot(Anchor.BERRY_THROW);
         while (given < allowed) {
             if (count <= 0) {
@@ -264,18 +274,19 @@ public class GymBerryRoutine extends Routine {
                 now = bottomCount(read());
             }
             if (now >= count) {
-                Log.w(tag, "berry count did not drop (" + count + " -> " + now + "), stopping");
+                // Full motivation or the game's limit: this defender takes no more.
+                Log.i(tag, name + " takes no more berries (" + count + " -> " + now + ")");
                 break;
             }
             // Counted even when the number is gone (the 10th berry, or the last of this kind).
             given++;
-            List<Long> t = berryTimes.get(d.name);
-            if (t == null) berryTimes.put(d.name, t = new ArrayList<>());
+            List<Long> t = berryTimes.get(key);
+            if (t == null) berryTimes.put(key, t = new ArrayList<>());
             t.add(System.currentTimeMillis());
             count = Math.max(now, 0);
         }
-        Log.i(tag, "fed " + given + " berr(ies) to " + d.name);
-        return given > 0;
+        Log.i(tag, "fed " + given + " berr(ies) to " + name);
+        return given;
     }
 
 
