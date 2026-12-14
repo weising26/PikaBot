@@ -42,6 +42,10 @@ jobs:
           java-version: "21"
 
       - uses: gradle/actions/setup-gradle@v5
+        with:
+          # Tag builds may save Gradle's download cache too (by default only the main branch does,
+          # and nothing builds there), so each release doesn't fetch everything from Maven Central.
+          cache-read-only: false
 
       - name: Build the signed APK
         env:
@@ -54,7 +58,11 @@ jobs:
           fi
           export PIKA_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
           echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$PIKA_KEYSTORE_FILE"
-          bash ./gradlew --no-daemon --console=plain assembleRelease
+          # Maven Central sometimes answers "429 Too Many Requests" to GitHub's machines: retry
+          # downloads with back-off, and run the whole build once more if it still fails.
+          retry="-Dorg.gradle.internal.repository.max.retries=8 -Dorg.gradle.internal.repository.initial.backoff=2000"
+          bash ./gradlew --no-daemon --console=plain $retry assembleRelease \
+            || { sleep 60; bash ./gradlew --no-daemon --console=plain $retry assembleRelease; }
           rm "$PIKA_KEYSTORE_FILE"
           # Only a signed build is named app-release.apk; an unsigned one would stop here.
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/PikaBot-$GITHUB_REF_NAME.apk"
