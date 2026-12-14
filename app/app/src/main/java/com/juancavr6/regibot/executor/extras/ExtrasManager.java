@@ -117,6 +117,10 @@ public class ExtrasManager {
 
     /** Fights the raid / Max Battle on screen until the catch screen. See {@link BattleRoutine}. */
     public void runBattle(int mode) {
+        if (mode == BattleRoutine.GYM_HERE) {
+            withBarHidden(gym::runHere);
+            return;
+        }
         if (mode == BattleRoutine.TRADE) {
             withBarHidden(trade::run);
             return;

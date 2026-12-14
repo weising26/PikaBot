@@ -262,6 +262,7 @@
     <string name="extras_title_throws">Throws</string>
     <string name="extras_excellent">Aim for Excellent throws</string>
     <string name="extras_desc_excellent">Waits for the coloured circle to shrink under 25% and flicks at its centre (up to 5 s per throw; Fast catch is skipped while this is on)</string>
+    <string name="battle_gym_here">Feed berries in this gym</string>
     <string name="battle_trade">Trade with this friend (local)</string>
     <string name="extras_title_trade">Trading</string>
     <string name="extras_trade_count">Trades per run</string>

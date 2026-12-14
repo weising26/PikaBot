@@ -71,6 +71,136 @@ public class GymBerryRoutine extends Routine {
         }
     }
 
+    /**
+     * From the red battle button, with a gym open (its overview or a defender's feed screen):
+     * up to 10 berries to each defender, swiping to the next, up to 6 (a full gym), like the
+     * user's own run. The berry is picked from the user's list (Razz, Pinap, Nanab) and
+     * confirmed first, so a Golden Razz or Silver Pinap is never tapped.
+     */
+    public void runHere() {
+        try {
+            feedThisGym();
+        } catch (Abort a) {
+            Log.i(tag, "stopped: " + a.getMessage());
+        } catch (RuntimeException e) {
+            CrashLogger.logCrash(e);
+            Log.e(tag, "failed", e);
+        }
+    }
+
+    private void feedThisGym() throws Abort {
+        if (s.gymBerryList().isEmpty()) {
+            toast("PikaBot: no gym berries set (Golden Razz and Silver Pinap are never used)");
+            return;
+        }
+        berryMissing = false;
+        TextFinder.Result r = read();
+        if (shows(r, "RAID IN PROGRESS") || shows(r, "ONCE THE RAID IS OVER")) {
+            toast("PikaBot: this gym has a raid on; it can't be fed now");
+            return;
+        }
+        if (r.topLineIn(0.045f, 0.08f) == null || bottomCount(r) < 0 && !hasBerryButton(r)) {
+            // The gym overview: open the first defender (just under its CP label).
+            TextFinder.Line cp = null;
+            for (TextFinder.Line l : r.lines) {
+                if (l.text.matches("CP ?\\d{2,5}")) {
+                    cp = l;
+                    break;
+                }
+            }
+            if (cp == null) {
+                toast("PikaBot: open a gym first, then start Feed berries in this gym");
+                return;
+            }
+            g.tap(cp.box.centerX(), cp.box.centerY() + 0.07f * r.height);
+            pause(2500);
+        }
+        toast("PikaBot: feeding this gym");
+        String first = null;
+        int fed = 0, count = -1;
+        for (int i = 0; i < 6 && !berryMissing; i++) {
+            TextFinder.Result now = read();
+            TextFinder.Line title = now.topLineIn(0.045f, 0.08f);
+            if (title == null) {
+                Log.w(tag, "no defender name on the feed screen");
+                break;
+            }
+            if (first == null) first = title.text;
+            else if (sameName(title.text, first)) break; // back at the first defender
+            int[] left = {count};
+            if (feedFast(title.text, 10, left) > 0) fed++;
+            count = left[0];
+            if (i < 5) {
+                // Swipe line from the user's Automate flow (72%,56% to 12%,61%).
+                g.swipeRel(0.721f, 0.559f, 0.12f, 0.607f, 300);
+                pause(1500);
+            }
+        }
+        toast(berryMissing ? "PikaBot: gym berries ran out or were not confirmed; fed " + fed
+                : "PikaBot: fed " + fed + " defender(s) in this gym");
+    }
+
+    /** The berry button (bottom left) of a feed screen: its number under the berry, or the X. */
+    private static boolean hasBerryButton(TextFinder.Result r) {
+        return bottomCountIn(r, 0.80f, 0.95f) >= 0;
+    }
+
+    /**
+     * Feeds the defender on screen, about one berry every 1.7 s like the user: tap, read the
+     * number under the berry, tap again. {@code count[0]} carries the selected berry's count
+     * between defenders (-1: not confirmed yet). The berry is (re)picked and confirmed whenever
+     * the number isn't the one expected, so a berry the game switched to by itself (e.g. Golden
+     * Razz once Razz runs out) is never fed. Stops at {@code max}, or when two taps in a row
+     * don't lower the count (the defender is full).
+     */
+    private int feedFast(String name, int max, int[] count) throws Abort {
+        List<String> berries = s.gymBerryList();
+        int bi = 0, given = 0, stuck = 0;
+        ExtrasSettings.Spot berry = s.spot(Anchor.BERRY_THROW);
+        while (given < max) {
+            if (count[0] <= 0) {
+                count[0] = -1;
+                while (bi < berries.size() && count[0] <= 0) count[0] = chooseBerry(berries.get(bi++));
+                if (count[0] <= 0) {
+                    berryMissing = true;
+                    break;
+                }
+            }
+            g.tapRel(berry.x, berry.y);
+            pause(1700);
+            TextFinder.Result r = read();
+            if (r.findExact(Collections.singletonList(BERRIES)) != null) {
+                Log.w(tag, "berry list is open; not tapping");
+                g.back();
+                pause(800);
+                count[0] = -1;
+                continue;
+            }
+            int now = bottomCount(r);
+            if (now < 0) { // the number hides for a moment after a feed
+                pause(600);
+                now = bottomCount(read());
+            }
+            if (now == count[0] - 1 || now < 0) {
+                given++;
+                stuck = 0;
+                count[0] = now < 0 ? count[0] - 1 : now;
+            } else if (now == count[0]) {
+                if (++stuck >= 2) {
+                    Log.i(tag, name + " takes no more berries");
+                    break;
+                }
+            } else {
+                // Not the berry we picked (the game switched berry): confirm one again.
+                Log.w(tag, "berry count " + count[0] + " -> " + now + "; checking the berry again");
+                count[0] = -1;
+                bi = 0;
+            }
+        }
+        Log.i(tag, "fed " + given + " berr(ies) to " + name);
+        return given;
+    }
+
     private void feedAll() throws Abort {
         if (s.gymBerryList().isEmpty()) {
             toast("PikaBot: no gym berries set (Golden Razz and Silver Pinap are never used)");
@@ -253,52 +383,17 @@ public class GymBerryRoutine extends Routine {
         return fedHere > 0;
     }
 
-    /** Feeds the defender on screen up to the berry limit; returns the berries given. */
+    /** Feeds the defender on screen up to the berry limit (the fast loop); returns the berries given. */
     private int feedCurrent(String name, String key) throws Abort {
-        // The user's berries, in order (Razz, Pinap, Nanab): the next one when one runs out.
-        List<String> berries = s.gymBerryList();
-        int bi = 0, count = 0, given = 0;
         int allowed = Math.min(s.gymBerries(), berriesLeft(key));
-        ExtrasSettings.Spot berry = s.spot(Anchor.BERRY_THROW);
-        while (given < allowed) {
-            if (count <= 0) {
-                count = -1;
-                while (bi < berries.size() && count <= 0) count = chooseBerry(berries.get(bi++));
-                if (count <= 0) {
-                    // None could be confirmed: feed nothing more (a wrong pick could be a
-                    // Silver Pinap or a Golden Razz Berry) and stop this run.
-                    berryMissing = true;
-                    break;
-                }
-            }
-            if (read().findExact(Collections.singletonList(BERRIES)) != null) {
-                Log.w(tag, "berry list is open; not tapping");
-                break;
-            }
-            // A tap on the berry feeds it (a flick did not).
-            g.tapRel(berry.x, berry.y);
-            pause(2500);
-            int now = bottomCount(read());
-            for (int i = 0; i < 3 && now < 0; i++) { // the number hides for a moment after a feed
-                pause(800);
-                now = bottomCount(read());
-            }
-            if (now >= count) {
-                // Full motivation or the game's limit: this defender takes no more.
-                Log.i(tag, name + " takes no more berries (" + count + " -> " + now + ")");
-                break;
-            }
-            // Counted even when the number is gone (the 10th berry, or the last of this kind).
-            given++;
-            List<Long> t = berryTimes.get(key);
-            if (t == null) berryTimes.put(key, t = new ArrayList<>());
-            t.add(System.currentTimeMillis());
-            count = Math.max(now, 0);
-        }
-        Log.i(tag, "fed " + given + " berr(ies) to " + name);
+        int[] count = {-1};
+        int given = feedFast(name, allowed, count);
+        List<Long> t = berryTimes.get(key);
+        if (t == null) berryTimes.put(key, t = new ArrayList<>());
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < given; i++) t.add(now);
         return given;
     }
-
 
     /** The number under the selected berry on the feed screen (measured at 0.65, 0.885); -1 if not read. */
     private static int bottomCount(TextFinder.Result r) {

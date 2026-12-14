@@ -239,6 +239,7 @@
     <string name="extras_title_throws">Lanzamientos</string>
     <string name="extras_excellent">Buscar lanzamientos Excelentes</string>
     <string name="extras_desc_excellent">Espera a que el círculo de color baje del 25% y lanza a su centro (hasta 5 s por lanzamiento; la captura rápida se omite)</string>
+    <string name="battle_gym_here">Dar bayas en este gimnasio</string>
     <string name="battle_trade">Intercambiar con este amigo (local)</string>
     <string name="extras_title_trade">Intercambios</string>
     <string name="extras_trade_count">Intercambios por vez</string>
