@@ -30,8 +30,8 @@ android {
         applicationId "com.weising26.pikabot"
         minSdk 30
         targetSdk 34
-        versionCode 10
-        versionName "0.2.7"
+        versionCode 11
+        versionName "0.2.8"
         resConfigs "en", "es"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
