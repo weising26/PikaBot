@@ -50,8 +50,42 @@ public class RewardCatchRoutine extends Routine {
     }
 
     public void stop() {
-        if (active) toast("RegiBot: reward catching stopped (" + fed + " berries fed)");
+        if (active) toast("PikaBot: reward catching stopped (" + fed + " berries fed)");
         active = false;
+        researchMode = false;
+    }
+
+    /** Today's research: claim every CLAIM REWARD on Research › TODAY and catch what appears. */
+    private volatile boolean researchMode;
+    private long lastReopen;
+    private int emptyTodayReads;
+
+    /** Opens Research › TODAY (from the map, switching off GO PASS if needed) and starts claiming. */
+    public void startResearch() {
+        Arrays.fill(outOf, false);
+        fed = 0;
+        caughtThrows = 0;
+        fedForThisThrow = false;
+        leftAfterThis = -1;
+        emptyTodayReads = 0;
+        lastEncounter = System.currentTimeMillis();
+        lastReopen = System.currentTimeMillis();
+        researchMode = true;
+        active = true;
+        toast("PikaBot: Today's research (Pinap first)");
+        try {
+            if (!openResearchToday()) {
+                stop();
+                return;
+            }
+            onScreen(shot());
+        } catch (Abort a) {
+            active = false;
+            researchMode = false;
+        } catch (RuntimeException e) {
+            CrashLogger.logCrash(e);
+            Log.e(tag, "failed", e);
+        }
     }
 
     /** Claims what is on screen and switches the mode on. */
@@ -63,7 +97,7 @@ public class RewardCatchRoutine extends Routine {
         lastEncounter = System.currentTimeMillis();
         leftAfterThis = -1;
         active = true;
-        toast("RegiBot: catching rewards (Pinap first)");
+        toast("PikaBot: catching rewards (Pinap first)");
         try {
             TextFinder.Result r = read();
             TextFinder.Line claim = r.findExact(s.words(ExtrasSettings.TEXT_CLAIM_ALL));
@@ -140,9 +174,19 @@ public class RewardCatchRoutine extends Routine {
     /** On the map while active: ends the mode after a while with no encounter. True = skip the map tasks. */
     public boolean onMap() {
         if (!active) return false;
+        if (researchMode && System.currentTimeMillis() - lastReopen > 4000) {
+            // A catch from Research can land back on the map: go back to TODAY for the next claim.
+            lastReopen = System.currentTimeMillis();
+            try {
+                if (!openResearchToday()) stop();
+            } catch (Abort a) {
+                return true;
+            }
+            return true;
+        }
         if (System.currentTimeMillis() - lastEncounter > IDLE_END_MS) {
             active = false;
-            toast("RegiBot: no more reward encounters; " + fed + " berries fed, " + caughtThrows + " throws");
+            toast("PikaBot: no more reward encounters; " + fed + " berries fed, " + caughtThrows + " throws");
             return false;
         }
         return true;
@@ -169,7 +213,39 @@ public class RewardCatchRoutine extends Routine {
                 pause(3000);
                 return true;
             }
-            TextFinder.Line b = r.findExact(s.words(ExtrasSettings.TEXT_CLAIM_ALL));
+            TextFinder.Line b = null;
+            if (researchMode) {
+                // Topmost CLAIM REWARD first (Pokémon encounters and item bonuses).
+                for (String w : s.words(ExtrasSettings.TEXT_CLAIM_REWARD)) {
+                    for (TextFinder.Line l : r.lines) {
+                        if (!l.text.equals(TextFinder.normalise(w))) continue;
+                        if (b == null || l.box.top < b.box.top) b = l;
+                    }
+                }
+                if (b != null) {
+                    emptyTodayReads = 0;
+                    lastEncounter = System.currentTimeMillis();
+                    fedForThisThrow = false;
+                    leftAfterThis = -1;
+                } else {
+                    TextFinder.Line today = r.findExact(s.words(ExtrasSettings.TEXT_TODAY));
+                    if (today != null && today.box.centerY() < 0.3f * r.height
+                            && r.findExact(s.words(ExtrasSettings.TEXT_DISMISS)) == null) {
+                        // On TODAY with nothing to claim: done after two reads in a row.
+                        if (++emptyTodayReads >= 2) {
+                            active = false;
+                            researchMode = false;
+                            toast("PikaBot: Today's research claimed; " + fed + " berries fed, " + caughtThrows + " throws");
+                            g.back();
+                            return true;
+                        }
+                        pause(1500);
+                        return true;
+                    }
+                }
+            } else {
+                b = r.findExact(s.words(ExtrasSettings.TEXT_CLAIM_ALL));
+            }
             if (b == null) b = r.findExact(s.words(ExtrasSettings.TEXT_DISMISS));
             if (b == null) return false;
             Log.i(tag, "tapping " + b.raw);
@@ -178,7 +254,7 @@ public class RewardCatchRoutine extends Routine {
             // The XP screen's OK after the last reward Pokémon: nothing more to catch.
             if (leftAfterThis == 0 && r.contains(Collections.singletonList("XP"))) {
                 active = false;
-                toast("RegiBot: all reward Pokémon caught; " + fed + " berries fed, " + caughtThrows + " throws");
+                toast("PikaBot: all reward Pokémon caught; " + fed + " berries fed, " + caughtThrows + " throws");
             }
             return true;
         } catch (Abort a) {

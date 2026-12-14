@@ -149,6 +149,7 @@
     <string name="battle_rocket">Combate del Team GO Rocket en pantalla</string>
     <string name="battle_rewards">Atrapar Pokémon de recompensa (reclamar todo, Pinia primero)</string>
     <string name="battle_gifts">Abrir y enviar regalos ahora</string>
+    <string name="battle_research">Reclamar y atrapar la investigación de hoy</string>
     <string name="battle_stop">Parar combate / captura de recompensas</string>
     <string name="extras_word_claim_all">Reclamar todas las recompensas</string>
     <string name="extras_word_start_encounter">Empezar un encuentro de recompensa</string>

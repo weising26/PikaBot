@@ -172,6 +172,7 @@
     <string name="battle_rocket">Team GO Rocket battle on screen</string>
     <string name="battle_rewards">Catch reward Pokémon (claim all, Pinap first)</string>
     <string name="battle_gifts">Open and send gifts now</string>
+    <string name="battle_research">Claim and catch Today\'s research</string>
     <string name="battle_stop">Stop battle / reward catching</string>
     <string name="extras_word_claim_all">Claim all rewards</string>
     <string name="extras_word_start_encounter">Start a reward encounter</string>

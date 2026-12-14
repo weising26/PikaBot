@@ -44,6 +44,8 @@ public class BattleRoutine extends Routine {
     public static final int REWARDS = 4;
     /** Not a battle: open and send gifts now (see GiftRoutine), even when automatic gifts are off. */
     public static final int GIFTS = 5;
+    /** Not a battle: claim and catch Today's research (see RewardCatchRoutine). */
+    public static final int RESEARCH = 6;
 
     /** Meter share at which to tap in small bursts (the label then says "ALMOST FULL!"). */
     private static final float METER_SLOW = 0.95f;

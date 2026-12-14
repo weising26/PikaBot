@@ -122,6 +122,7 @@ public class ExtrasSettings {
     public static final String TEXT_NO_GIFTS = "extra_text_no_gifts";
     public static final String TEXT_DISMISS = "extra_text_dismiss";
     public static final String TEXT_CLAIM_ALL = "extra_text_claim_all";
+    public static final String TEXT_CLAIM_REWARD = "extra_text_claim_reward";
     public static final String TEXT_START_ENCOUNTER = "extra_text_start_encounter";
     public static final String TEXT_BATTLE = "extra_text_battle";
     public static final String TEXT_CONNECT = "extra_text_connect";
@@ -260,6 +261,7 @@ public class ExtrasSettings {
             case TEXT_NO_GIFTS: def = "NO GIFTS,ANY GIFTS"; break;
             case TEXT_DISMISS: def = "OK,CLOSE,TAP TO CONTINUE,GO TO SUMMARY,GO TO BONUS CHALLENGE"; break;
             case TEXT_CLAIM_ALL: def = "CLAIM ALL"; break;
+            case TEXT_CLAIM_REWARD: def = "CLAIM REWARD"; break;
             case TEXT_START_ENCOUNTER: def = "START ENCOUNTER"; break;
             case TEXT_DISCARD_CANCEL: def = "NO,CANCEL"; break;
             case TEXT_DISCARD_TITLE: def = "DISCARD"; break;

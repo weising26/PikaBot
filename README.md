@@ -33,6 +33,12 @@ Turn each one on under **Parameters**.
 - **Popups.** It answers "You're going too fast!" with **I'M A PASSENGER**, skips the sleep summary, and cancels "Do you want to exit Pokémon GO?".
 
 ### On demand, from the red battle button
+- **Open and send gifts now.** Runs the gift routine once, even when automatic gifts are switched off.
+  - Turn off **Send and open gifts automatically** under Parameters to use gifts only this way.
+- **Claim and catch Today's research.**
+  - It opens Research › **Today**. If the screen opens on GO Pass, it switches to the Research tab first.
+  - It taps each **CLAIM REWARD** from the top and catches every Pokémon that appears (Pinap first).
+  - It stops when Today has nothing left to claim.
 - **Catch reward Pokémon.** For GO Pass and other reward lists.
   - It taps **CLAIM ALL**, then **START ENCOUNTER** on each "A Pokémon has appeared!" card. It never taps **LATER**.
   - Before each throw it feeds a **Pinap Berry**, falling back to Razz, then Nanab.
