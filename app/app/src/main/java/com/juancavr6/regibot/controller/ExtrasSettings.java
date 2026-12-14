@@ -84,8 +84,6 @@ public class ExtrasSettings {
     public static final Map<String, String> UNITS = new HashMap<>();
 
     public static final String GIFTS_ENABLED = "extra_gifts_enabled";
-    /** Manual only: no automatic tasks or map scanning; only what is started from the battle button. */
-    public static final String MANUAL_ONLY = "extra_manual_only";
     public static final String GIFTS_OPEN = "extra_gifts_open";
     public static final String GIFTS_SEND = "extra_gifts_send";
     public static final String GIFTS_INTERVAL = "extra_gifts_interval";
@@ -106,9 +104,7 @@ public class ExtrasSettings {
     public static final String EXCELLENT = "extra_excellent_throw";
     public static final String TRADE_COUNT = "extra_trade_count";
     public static final String BAR_SIZE = "extra_bar_size";
-    public static final String GOPLUS_INTERVAL = "extra_goplus_minutes";
-    /** Dim the screen backlight while PikaBot runs (screenshots are not affected). */
-    public static final String DIM_SCREEN = "extra_dim_screen";
+    public static final String GOPLUS_INTERVAL = "extra_goplus_interval";
 
     public static final String BATTLE_ATTACKER_SLOT = "extra_battle_attacker_slot";
     public static final String BATTLE_DEFENDER_SLOT = "extra_battle_defender_slot";
@@ -179,7 +175,7 @@ public class ExtrasSettings {
         range(BUDDY_TREATS, 0, 10, "");
         range(RESEARCH_KEEP, 0, 3, "");
         range(GYM_DEFENDERS, 1, 10, "");
-        range(GOPLUS_INTERVAL, 1, 240, " min");
+        range(GOPLUS_INTERVAL, 5, 600, " s");
         range(TRADE_COUNT, 1, 100, "");
         range(BAR_SIZE, 50, 150, " %");
         range(BATTLE_ATTACKER_SLOT, 1, 3, "");
@@ -229,7 +225,6 @@ public class ExtrasSettings {
     // ---- switches and numbers ----
 
     public boolean giftsEnabled() { return prefs.getBoolean(GIFTS_ENABLED, false); }
-    public boolean manualOnly() { return prefs.getBoolean(MANUAL_ONLY, false); }
     public boolean giftsOpen() { return prefs.getBoolean(GIFTS_OPEN, true); }
     public boolean giftsSend() { return prefs.getBoolean(GIFTS_SEND, true); }
     public long giftsIntervalMs() { return getInt(GIFTS_INTERVAL, 60) * 60_000L; }
@@ -253,8 +248,7 @@ public class ExtrasSettings {
     public int gymDefenders() { return getInt(GYM_DEFENDERS, 10); }
 
     public boolean goPlusEnabled() { return prefs.getBoolean(GOPLUS_ENABLED, false); }
-    public long goPlusIntervalMs() { return getInt(GOPLUS_INTERVAL, 60) * 60_000L; }
-    public boolean dimScreen() { return prefs.getBoolean(DIM_SCREEN, true); }
+    public long goPlusIntervalMs() { return getInt(GOPLUS_INTERVAL, 20) * 1000L; }
 
     public int attackerSlot() { return getInt(BATTLE_ATTACKER_SLOT, 3); }
     public int defenderSlot() { return getInt(BATTLE_DEFENDER_SLOT, 1); }

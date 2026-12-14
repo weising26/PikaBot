@@ -4,18 +4,6 @@
 
     <PreferenceCategory android:title="General">
 
-        <SwitchPreferenceCompat
-            android:key="extra_dim_screen"
-            android:defaultValue="true"
-            android:title="@string/extras_dim_screen"
-            android:summary="@string/extras_desc_dim_screen" />
-
-        <SwitchPreferenceCompat
-            android:key="extra_manual_only"
-            android:defaultValue="false"
-            android:title="@string/extras_manual_only"
-            android:summary="@string/extras_desc_manual_only" />
-
         <EditTextPreference
             android:key="@string/preferences_key_cycle_interval"
             android:title="@string/config_cycle_interval"
@@ -321,12 +309,12 @@
             android:summary="@string/extras_desc_goplus_enabled"
             android:defaultValue="false" />
         <EditTextPreference
-            android:key="extra_goplus_minutes"
+            android:key="extra_goplus_interval"
             android:title="@string/extras_goplus_interval"
             android:summary="@string/extras_desc_goplus_interval"
             android:dialogTitle="@string/displayText_enter"
             android:inputType="number"
-            android:defaultValue="60"
+            android:defaultValue="20"
             android:dependency="extra_goplus_enabled" />
             </PreferenceCategory>
 

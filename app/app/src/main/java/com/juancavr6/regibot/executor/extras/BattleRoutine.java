@@ -54,7 +54,6 @@ public class BattleRoutine extends Routine {
     public static final int TRADE = 9;
     /** Not a battle: berries for every defender of the gym on screen (see GymBerryRoutine.runHere). */
     public static final int GYM_HERE = 10;
-    public static final int BAG = 11;
 
     /** Meter share at which to tap in small bursts (the label then says "ALMOST FULL!"). */
     private static final float METER_SLOW = 0.95f;

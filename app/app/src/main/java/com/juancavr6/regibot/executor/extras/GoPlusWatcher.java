@@ -34,11 +34,6 @@ public class GoPlusWatcher extends Routine {
     }
 
     /** Checks the icon on a map screenshot. Returns true if it spent time on screen actions. */
-    /** True when GO Plus is switched on and its next look is due. */
-    public boolean isDue() {
-        return s.goPlusEnabled() && System.currentTimeMillis() >= nextCheck;
-    }
-
     public boolean check(Bitmap mapShot) {
         if (!s.goPlusEnabled()) return false;
         long now = System.currentTimeMillis();

@@ -116,18 +116,7 @@ public class ExtrasManager {
     }
 
     /** Fights the raid / Max Battle on screen until the catch screen. See {@link BattleRoutine}. */
-    public boolean manualOnly() { return settings.manualOnly(); }
-
-    /** Manual only mode still keeps GO Plus connected, on its own timer. */
-    public boolean goPlusDue() { return goPlus.isDue(); }
-
-    public void goPlusOnly(android.graphics.Bitmap mapShot) { goPlus.check(mapShot); }
-
     public void runBattle(int mode) {
-        if (mode == BattleRoutine.BAG) {
-            withBarHidden(bag::run);
-            return;
-        }
         if (mode == BattleRoutine.GYM_HERE) {
             withBarHidden(gym::runHere);
             return;

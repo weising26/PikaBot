@@ -57,9 +57,6 @@ public class ActionLooper implements Runnable {
 
 
 
-    private volatile long catchUntil = 0;
-    private long lastGoPlusProbe = 0;
-
     public ActionLooper(ActionService service){
         this.service = service;
         this.controller = SettingsController.getInstance(service);
@@ -92,20 +89,7 @@ public class ActionLooper implements Runnable {
                             int mode = battleRequest;
                             battleRequest = 0;
                             extras.runBattle(mode); // returns on the catch screen
-                            catchUntil = System.currentTimeMillis() + 120000; // finish a catch
                             continue;
-                        }
-                        // Manual only: no screenshots or models while nothing was started by hand
-                        // (keeps the phone cool). After a manual task, the loop runs on for a
-                        // while to finish a catch, until it is back on the map.
-                        if (extras != null && extras.manualOnly() && System.currentTimeMillis() > catchUntil) {
-                            // GO Plus is still checked when due: one look every 5 s until the map shows.
-                            long now = System.currentTimeMillis();
-                            if (!extras.goPlusDue() || now - lastGoPlusProbe < 5000) {
-                                Thread.sleep(500);
-                                continue;
-                            }
-                            lastGoPlusProbe = now;
                         }
                         Thread.sleep(controller.getCycleInterval());
 
@@ -126,11 +110,6 @@ public class ActionLooper implements Runnable {
                             if(controller.isValidClassification(model_classifier)){
                                 switch (model_classifier.getClassName(0)){
                                     case "mapScreen":
-                                        if (extras != null && extras.manualOnly()) {
-                                            catchUntil = 0;
-                                            if (extras.goPlusDue()) extras.goPlusOnly(lastScreenShot);
-                                            break;
-                                        }
                                         if (extras != null && extras.onMapScreen(lastScreenShot)) break;
                                         taskMapScreen();
                                         break;
