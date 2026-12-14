@@ -123,9 +123,17 @@ public class RouteRoutine extends Routine {
                 break;
             }
         }
-        g.swipeRel(0.53f, 0.95f, 0.60f, 0.45f, 700); // drag the list up, like the user
+        // It may already be in sight before the list is dragged up.
+        r = read();
+        for (TextFinder.Line l : r.lines) {
+            if (matches(l.text, want) && l.box.centerY() > 0.15f * r.height) {
+                Log.i(tag, "found " + l.text + " under " + tab);
+                return l;
+            }
+        }
+        g.swipeRel(0.53f, 0.95f, 0.60f, 0.45f, 1200); // drag the list up, like the user, slowly
         pause(1200);
-        for (int page = 0; page < 8; page++) {
+        for (int page = 0; page < 16; page++) {
             r = read();
             for (TextFinder.Line l : r.lines) {
                 if (matches(l.text, want) && l.box.centerY() > 0.15f * r.height) {
@@ -133,8 +141,9 @@ public class RouteRoutine extends Routine {
                     return l;
                 }
             }
-            g.swipeRel(0.5f, 0.85f, 0.5f, 0.45f, 600);
-            pause(1200);
+            // Scroll slowly, about two routes at a time, so the list doesn't fling past the route.
+            g.swipeRel(0.5f, 0.82f, 0.5f, 0.60f, 1500);
+            pause(1000);
         }
         Log.w(tag, "route not under " + tab);
         return null;

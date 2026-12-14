@@ -55,7 +55,10 @@ public class TradeRoutine extends Routine {
         int listReads = 0;
         while (done < want) {
             if (System.currentTimeMillis() - since > STUCK_MS) {
-                toast("PikaBot: no reply from the other trainer; stopped after " + done + " trade(s)");
+                toast(last.equals("waiting")
+                        ? "PikaBot: no reply from the other trainer; stopped after " + done + " trade(s)"
+                        : "PikaBot: couldn't find the next trade step on this screen; stopped after " + done + " trade(s)");
+                Log.w(tag, "stuck on step " + last);
                 return;
             }
             TextFinder.Result r = read();
@@ -110,10 +113,10 @@ public class TradeRoutine extends Routine {
                     listReads = 0;
                     pause(2000);
                 }
-            } else if ((l = r.findContaining(Collections.singletonList("LOCAL TRADE"))) != null) {
+            } else if ((l = localTrade(r)) != null) {
                 step = "profile";
                 picked = false;
-                g.tap(l.box.centerX(), l.box.centerY() - 0.025f * r.height); // the icon just above the label
+                g.tap(l.box.centerX(), l.box.centerY() - 0.04f * r.height); // the icon above the label
                 pause(3000);
             } else {
                 step = shows(r, "WAITING") || shows(r, "CONFIRMED") ? "waiting" : "other";
@@ -125,6 +128,16 @@ public class TradeRoutine extends Routine {
             }
         }
         toast("PikaBot: " + done + " trade(s) done");
+    }
+
+    /** The LOCAL TRADE label on a friend's profile; the game writes it on two lines ("LOCAL", "TRADE"). */
+    private static TextFinder.Line localTrade(TextFinder.Result r) {
+        TextFinder.Line both = r.findContaining(Collections.singletonList("LOCAL TRADE"));
+        if (both != null) return both;
+        for (TextFinder.Line l : r.lines) {
+            if (l.text.equals("LOCAL") && l.box.centerY() > 0.5f * r.height) return l;
+        }
+        return null;
     }
 
     /** A button by its exact label, between these heights (screen share). */

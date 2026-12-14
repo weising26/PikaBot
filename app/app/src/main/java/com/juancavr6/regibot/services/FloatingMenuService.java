@@ -71,7 +71,21 @@ public class FloatingMenuService extends Service implements View.OnClickListener
         FloatingMenuService s = instance;
         if (s == null || s.myFloatingView == null) return;
         View v = s.myFloatingView;
-        v.post(() -> v.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE));
+        v.post(() -> {
+            v.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
+            // An invisible bar's window still catches touches, so PikaBot's own taps near the top
+            // (e.g. closing the buddy photo) landed on it. Let touches pass through while hidden.
+            if (v.getLayoutParams() instanceof WindowManager.LayoutParams && s.mWindowManager != null) {
+                WindowManager.LayoutParams lp = (WindowManager.LayoutParams) v.getLayoutParams();
+                if (hidden) lp.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+                else lp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+                try {
+                    s.mWindowManager.updateViewLayout(v, lp);
+                } catch (IllegalArgumentException ignored) {
+                    // the bar was removed meanwhile
+                }
+            }
+        });
     }
 
     public FloatingMenuService() {
@@ -105,6 +119,9 @@ public class FloatingMenuService extends Service implements View.OnClickListener
         else{
             //getting the widget layout from xml using layout inflater
             myFloatingView = LayoutInflater.from(this).inflate(R.layout.floating_menu, null);
+            // Bar size from Parameters › Floating bar (percent of the original size).
+            float barScale = new com.juancavr6.regibot.controller.ExtrasSettings(this).barSize() / 100f;
+            if (Math.abs(barScale - 1f) > 0.01f) scaleBar(myFloatingView, barScale);
 
 
             int layout_parms = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
@@ -218,6 +235,39 @@ public class FloatingMenuService extends Service implements View.OnClickListener
         super.onDestroy();
         mWindowManager.removeView(myFloatingView);
         unregisterReceiver(screenReceiver);
+    }
+
+    /** Shrinks or grows the bar: every size, margin, padding, icon and corner times {@code f}. */
+    private static void scaleBar(View v, float f) {
+        android.view.ViewGroup.LayoutParams lp = v.getLayoutParams();
+        if (lp != null) {
+            if (lp.width > 0) lp.width = Math.round(lp.width * f);
+            if (lp.height > 0) lp.height = Math.round(lp.height * f);
+            if (v instanceof ImageView && ((ImageView) v).getDrawable() != null) {
+                android.graphics.drawable.Drawable d = ((ImageView) v).getDrawable();
+                if (lp.width < 0 && d.getIntrinsicWidth() > 0) lp.width = Math.round(d.getIntrinsicWidth() * f);
+                if (lp.height < 0 && d.getIntrinsicHeight() > 0) lp.height = Math.round(d.getIntrinsicHeight() * f);
+                ((ImageView) v).setScaleType(ImageView.ScaleType.FIT_CENTER);
+            }
+            if (v instanceof ProgressBar && lp.width > 0) lp.height = lp.width;
+            if (lp instanceof android.view.ViewGroup.MarginLayoutParams) {
+                android.view.ViewGroup.MarginLayoutParams m = (android.view.ViewGroup.MarginLayoutParams) lp;
+                // Read everything first: the start/end getters fall back to left/right.
+                int start = m.getMarginStart(), end = m.getMarginEnd();
+                m.setMargins(Math.round(m.leftMargin * f), Math.round(m.topMargin * f),
+                        Math.round(m.rightMargin * f), Math.round(m.bottomMargin * f));
+                m.setMarginStart(Math.round(start * f));
+                m.setMarginEnd(Math.round(end * f));
+            }
+            v.setLayoutParams(lp);
+        }
+        v.setPadding(Math.round(v.getPaddingLeft() * f), Math.round(v.getPaddingTop() * f),
+                Math.round(v.getPaddingRight() * f), Math.round(v.getPaddingBottom() * f));
+        if (v instanceof CardView) ((CardView) v).setRadius(((CardView) v).getRadius() * f);
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) scaleBar(g.getChildAt(i), f);
+        }
     }
 
     /** The green flag: starts the user's route (Parameters › Routes). Starts the bot if it is paused. */

@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name" translatable="false">PikaBot</string>
-    <string name="app_release_version" translatable="false">0.2.3</string>
+    <string name="app_release_version" translatable="false">0.2.4</string>
 
     <string name="displayText_loading">Loading</string>
     <string name="displayText_ready">All set! Press play</string>
@@ -256,6 +256,9 @@
     <string name="extras_desc_buddy_treats">Berries to feed at most (0 = no treats); stops when your buddy is full</string>
     <string name="extras_buddy_berry">Treat berry</string>
     <string name="extras_desc_buddy_berry">Name as in the berry list; Golden Razz and Silver Pinap are never used</string>
+    <string name="extras_title_bar">Floating bar</string>
+    <string name="extras_bar_size">Bar size (%)</string>
+    <string name="extras_desc_bar_size">50 to 150; 100 is the original size. Applies the next time you press START.</string>
     <string name="extras_title_throws">Throws</string>
     <string name="extras_excellent">Aim for Excellent throws</string>
     <string name="extras_desc_excellent">Waits for the coloured circle to shrink under 25% and flicks at its centre (up to 5 s per throw; Fast catch is skipped while this is on)</string>

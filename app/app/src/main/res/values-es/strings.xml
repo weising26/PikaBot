@@ -233,6 +233,9 @@
     <string name="extras_desc_buddy_treats">Bayas como máximo (0 = ninguna)</string>
     <string name="extras_buddy_berry">Baya para el compañero</string>
     <string name="extras_desc_buddy_berry">Nunca se usan Frambu Dorada ni Pinia Plateada</string>
+    <string name="extras_title_bar">Barra flotante</string>
+    <string name="extras_bar_size">Tamaño de la barra (%)</string>
+    <string name="extras_desc_bar_size">De 50 a 150; 100 es el tamaño original. Se aplica la próxima vez que pulses START.</string>
     <string name="extras_title_throws">Lanzamientos</string>
     <string name="extras_excellent">Buscar lanzamientos Excelentes</string>
     <string name="extras_desc_excellent">Espera a que el círculo de color baje del 25% y lanza a su centro (hasta 5 s por lanzamiento; la captura rápida se omite)</string>
