@@ -213,4 +213,15 @@
     <string name="extras_title_research">Investigación de hoy</string>
     <string name="extras_research_keep">Recompensas guardadas arriba</string>
     <string name="extras_desc_research_keep">Las primeras casillas RECLAMAR RECOMPENSA de Investigación › Hoy que nunca se reclaman (0–3)</string>
+    <string name="home_auto_title">Tareas automáticas (en segundo plano)</string>
+    <string name="home_volume_note">⚡ Pulsa Subir volumen en cualquier momento para pausar PikaBot y detener todo lo que esté haciendo.</string>
+    <string name="home_auto_gifts">Enviar y abrir regalos</string>
+    <string name="home_auto_gifts_desc">Abre regalos y luego envía a amigos</string>
+    <string name="home_auto_gym">Dar bayas en gimnasios</string>
+    <string name="home_auto_gym_desc">Cada defensor de tus gimnasios: hasta 10 bayas</string>
+    <string name="home_auto_bag">Limpiar mochila</string>
+    <string name="home_auto_bag_desc">Solo descarta los objetos marcados en Parámetros</string>
+    <string name="home_auto_goplus">Reconectar GO Plus</string>
+    <string name="home_auto_goplus_desc">Toca el icono de GO Plus cuando aparece desconectado</string>
+    <string name="home_auto_hint">Se ejecutan con PikaBot iniciado y el mapa visible. Combates, recompensas y la investigación de hoy solo se inician desde el botón rojo.</string>
 </resources>

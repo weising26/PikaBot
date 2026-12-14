@@ -45,6 +45,10 @@ Turn each one on under **Parameters**.
 - With **Spin Rocket stop** on in Priority order, PikaBot taps a Rocket-invaded PokéStop on the map and fights the grunt by itself: it moves the speech on, taps BATTLE and USE THIS PARTY, attacks, uses shields and catches the Shadow Pokémon.
 - You can also start a fight you've opened yourself from the red battle button › **Team GO Rocket battle on screen**.
 
+### Main screen
+- **Automatic tasks** lists everything PikaBot can do in the background (gifts, gym berries, bag cleanup, GO Plus reconnect), each with its own switch, so you can see at a glance what is on. These are the same switches as under Parameters.
+- A note at the top of that card reminds you that **Volume Up** stops everything.
+
 ### Pausing
 - **Volume Up** pauses PikaBot at any time, including while gifts, bag cleanup or gym berries hide the bar. It also stops a battle or reward catching. When PikaBot isn't running, Volume Up works as normal.
 - The ⏸ button on the bar does the same while the bar is showing.

@@ -236,4 +236,15 @@
     <string name="extras_word_meter_charged">Words of the full Max Meter screen</string>
     <string name="extras_word_discard_title">First word of the discard window title</string>
     <string name="credit_footer">PikaBot · based on RegiBot by Juancavr6 (MIT)</string>
+    <string name="home_auto_title">Automatic tasks (run in the background)</string>
+    <string name="home_volume_note">⚡ Press Volume Up at any time to pause PikaBot and stop everything it is doing, including battles, reward catching and tasks that hide the bar.</string>
+    <string name="home_auto_gifts">Send and open gifts</string>
+    <string name="home_auto_gifts_desc">Opens gifts, then sends to giftable friends</string>
+    <string name="home_auto_gym">Feed berries in gyms</string>
+    <string name="home_auto_gym_desc">Every defender in your gyms: up to 10 Razz, Pinap or Nanab each</string>
+    <string name="home_auto_bag">Bag cleanup</string>
+    <string name="home_auto_bag_desc">Discards only the items ticked under Parameters › Bag cleanup</string>
+    <string name="home_auto_goplus">Reconnect GO Plus</string>
+    <string name="home_auto_goplus_desc">Taps the GO Plus icon when it shows as disconnected</string>
+    <string name="home_auto_hint">These run while PikaBot is started and the map is showing. Timing and limits are under Parameters. Battles, reward Pokémon, \"gifts now\" and Today\'s research run only when you pick them from the red battle button.</string>
 </resources>
