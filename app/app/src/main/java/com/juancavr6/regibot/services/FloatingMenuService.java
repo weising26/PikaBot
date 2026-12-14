@@ -163,6 +163,7 @@ public class FloatingMenuService extends Service implements View.OnClickListener
             destroyButton.setOnClickListener(this);
             myFloatingView.findViewById(R.id.pick).setOnClickListener(this);
             myFloatingView.findViewById(R.id.battle).setOnClickListener(this);
+            myFloatingView.findViewById(R.id.route).setOnClickListener(this);
         }
 
            return START_NOT_STICKY;
@@ -198,6 +199,8 @@ public class FloatingMenuService extends Service implements View.OnClickListener
             SpotPicker.chooseAndPick(this);
         } else if (id == R.id.battle) {
             showBattleChoice();
+        } else if (id == R.id.route) {
+            startRoute();
         } else if (id == R.id.destroy) {
             isRunning = false;
             fragment.updateClient(false);
@@ -215,6 +218,21 @@ public class FloatingMenuService extends Service implements View.OnClickListener
         super.onDestroy();
         mWindowManager.removeView(myFloatingView);
         unregisterReceiver(screenReceiver);
+    }
+
+    /** The green flag: starts the user's route (Parameters › Routes). Starts the bot if it is paused. */
+    private void startRoute() {
+        final ActionService service = ActionService.instance;
+        if (service == null || service.actionLoop == null) {
+            Toast.makeText(this, R.string.battle_start_first, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        service.actionLoop.requestBattle(com.juancavr6.regibot.executor.extras.BattleRoutine.ROUTE);
+        if (!isRunning) {
+            isRunning = true;
+            updateMainButton();
+            service.handleAction("resume");
+        }
     }
 
     /** Raid / Max Battle / stop. Starts the bot if it is paused. */

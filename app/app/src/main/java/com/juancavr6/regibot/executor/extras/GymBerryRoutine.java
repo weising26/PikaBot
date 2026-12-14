@@ -33,6 +33,9 @@ import java.util.Set;
  * round again. The berry list (bottom left) names each berry; the bot picks Razz, then Pinap,
  * then Nanab, and taps the berry to feed it. Back returns to the top of Today, so it scrolls down again.
  *
+ * A gym with a raid on can't be fed: tapping the defender then opens its own page ("Raid in
+ * progress!"), so the bot goes back and tries the next defender in the list.
+ *
  * Game limits (from the user): a Pokémon takes at most 10 berries, and at most 10 Pokémon can
  * be fed, in any 30 minutes. The bot never feeds Golden Razz Berries: it only feeds the berry
  * chosen by name, and stops if that berry is not in the list.
@@ -199,6 +202,13 @@ public class GymBerryRoutine extends Routine {
 
         // Gym overview: tap any defender (just under a CP label) to open the feed screen.
         TextFinder.Result gym = read();
+        // A gym with a raid on can't be fed: the game opens the defender's own page instead,
+        // saying "Raid in progress! Your Pokémon will return to the Gym once the raid is over."
+        if (shows(gym, "RAID IN PROGRESS") || shows(gym, "ONCE THE RAID IS OVER")) {
+            Log.i(tag, d.name + "'s gym has a raid on; next defender");
+            toast("PikaBot: raid at " + d.name + "'s gym, skipping it");
+            return false;
+        }
         if (gym.contains(s.words(ExtrasSettings.TEXT_BATTLE))) {
             Log.w(tag, "battle screen, leaving");
             return false;

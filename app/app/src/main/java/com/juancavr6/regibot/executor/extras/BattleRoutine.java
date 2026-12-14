@@ -48,6 +48,8 @@ public class BattleRoutine extends Routine {
     public static final int RESEARCH = 6;
     /** Not a battle: buddy hearts now (see BuddyRoutine). */
     public static final int BUDDY = 7;
+    /** Not a battle: start the user's route (see RouteRoutine). */
+    public static final int ROUTE = 8;
 
     /** Meter share at which to tap in small bursts (the label then says "ALMOST FULL!"). */
     private static final float METER_SLOW = 0.95f;

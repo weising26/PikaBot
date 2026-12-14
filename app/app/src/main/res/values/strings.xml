@@ -256,6 +256,13 @@
     <string name="extras_desc_buddy_treats">Berries to feed at most (0 = no treats); stops when your buddy is full</string>
     <string name="extras_buddy_berry">Treat berry</string>
     <string name="extras_desc_buddy_berry">Name as in the berry list; Golden Razz and Silver Pinap are never used</string>
+    <string name="extras_title_throws">Throws</string>
+    <string name="extras_excellent">Aim for Excellent throws</string>
+    <string name="extras_desc_excellent">Waits for the coloured circle to shrink under 25% and flicks at its centre (up to 5 s per throw; Fast catch is skipped while this is on)</string>
+    <string name="route_button">Start route</string>
+    <string name="extras_title_route">Routes</string>
+    <string name="extras_route_name">Route to start</string>
+    <string name="extras_desc_route_name">Its name as in the game\'s route list. The green flag on the bar starts it; you end the route yourself.</string>
     <string name="battle_buddy">Buddy hearts now (treat, play, snapshot)</string>
 
     <!-- Workout tab (from Activity Logger) -->

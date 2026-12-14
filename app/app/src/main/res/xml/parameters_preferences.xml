@@ -226,6 +226,23 @@
             android:defaultValue="Nanab Berry" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/extras_title_throws">
+        <SwitchPreferenceCompat
+            android:key="extra_excellent_throw"
+            android:title="@string/extras_excellent"
+            android:summary="@string/extras_desc_excellent"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/extras_title_route">
+        <EditTextPreference
+            android:key="extra_route_name"
+            android:title="@string/extras_route_name"
+            android:summary="@string/extras_desc_route_name"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="HappyNortonWorkout" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/extras_title_gym">
         <SwitchPreferenceCompat
             android:key="extra_gym_enabled"

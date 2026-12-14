@@ -34,6 +34,7 @@ public class ActionLooper implements Runnable {
 
     //Extra routines: gifts, gym berries, GO Plus reconnect
     private ExtrasManager extras;
+    private ExcellentThrow excellentThrow;
     private volatile int battleRequest;
 
     //Models instances
@@ -531,7 +532,8 @@ public class ActionLooper implements Runnable {
 
         // Reward catching uses the aimed throw: fast catch taps the screen first and misses more.
         boolean rewardsActive = extras != null && extras.rewardsActive();
-        if(controller.shouldFastCatch() && !rewardsActive){
+        boolean excellent = new com.juancavr6.regibot.controller.ExtrasSettings(service).excellentThrows();
+        if(controller.shouldFastCatch() && !rewardsActive && !excellent){
             performActionTap(new RectF(0,0,service.displayWidth,service.displayHeight));
             synchronized(lock){lock.wait(controller.getWaitTimeout());}
 
@@ -545,7 +547,20 @@ public class ActionLooper implements Runnable {
             Thread.sleep(1700);
         }
         else{
-            performActionThrow(pokeballCoords, boundingBox,
+            RectF aim = boundingBox;
+            if (excellent) {
+                // Wait for the circle to be small (Excellent), then flick at its centre.
+                long dur = Math.round(model_predictor.getDenormalizedDuration() * controller.getThrowBoostDurationFactor());
+                if (excellentThrow == null) excellentThrow = new ExcellentThrow(service);
+                ExcellentThrow.Plan plan = excellentThrow.plan(boundingBox, 50 + dur / 2 + 15);
+                if (plan != null) {
+                    aim = new RectF(boundingBox);
+                    aim.offset(plan.cx - boundingBox.centerX(), 0);
+                    long wait = plan.startAt - android.os.SystemClock.uptimeMillis();
+                    if (wait > 0) Thread.sleep(wait);
+                }
+            }
+            performActionThrow(pokeballCoords, aim,
                     model_predictor.getDenormalizedDeltaY(service.displayHeight),
                     (long)model_predictor.getDenormalizedDuration());
             synchronized(lock){lock.wait(controller.getWaitTimeout());}

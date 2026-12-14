@@ -233,6 +233,13 @@
     <string name="extras_desc_buddy_treats">Bayas como máximo (0 = ninguna)</string>
     <string name="extras_buddy_berry">Baya para el compañero</string>
     <string name="extras_desc_buddy_berry">Nunca se usan Frambu Dorada ni Pinia Plateada</string>
+    <string name="extras_title_throws">Lanzamientos</string>
+    <string name="extras_excellent">Buscar lanzamientos Excelentes</string>
+    <string name="extras_desc_excellent">Espera a que el círculo de color baje del 25% y lanza a su centro (hasta 5 s por lanzamiento; la captura rápida se omite)</string>
+    <string name="route_button">Iniciar ruta</string>
+    <string name="extras_title_route">Rutas</string>
+    <string name="extras_route_name">Ruta a iniciar</string>
+    <string name="extras_desc_route_name">Su nombre como en la lista de rutas del juego. La bandera verde de la barra la inicia; la terminas tú.</string>
     <string name="battle_buddy">Corazones del compañero ahora</string>
     <string name="displayText_workout">Ejercicio</string>
 </resources>

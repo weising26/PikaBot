@@ -24,6 +24,7 @@ public class ExtrasManager {
     private final BattleRoutine battle;
     private final RewardCatchRoutine rewards;
     private final BuddyRoutine buddy;
+    private final RouteRoutine route;
     private final TextFinder ocr;
 
     private final ActionService service;
@@ -51,6 +52,7 @@ public class ExtrasManager {
         battle = new BattleRoutine(service, looper, g, ocr, settings);
         rewards = new RewardCatchRoutine(service, looper, g, ocr, settings);
         buddy = new BuddyRoutine(service, looper, g, ocr, settings);
+        route = new RouteRoutine(service, looper, g, ocr, settings);
     }
 
     /**
@@ -113,6 +115,10 @@ public class ExtrasManager {
 
     /** Fights the raid / Max Battle on screen until the catch screen. See {@link BattleRoutine}. */
     public void runBattle(int mode) {
+        if (mode == BattleRoutine.ROUTE) {
+            withBarHidden(route::run);
+            return;
+        }
         if (mode == BattleRoutine.BUDDY) {
             withBarHidden(buddy::run);
             return;
