@@ -50,6 +50,18 @@ public class FloatingMenuService extends Service implements View.OnClickListener
         }
     };
 
+    /**
+     * Hides the floating bar while a task works in the game: it sits over the top of the
+     * screen, where the Research TODAY tab and the profile FRIENDS tab are, so taps there would
+     * hit the bar and screenshots would show it instead of the tabs.
+     */
+    public static void setHiddenForTask(boolean hidden) {
+        FloatingMenuService s = instance;
+        if (s == null || s.myFloatingView == null) return;
+        View v = s.myFloatingView;
+        v.post(() -> v.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE));
+    }
+
     public FloatingMenuService() {
 
 
@@ -137,6 +149,8 @@ public class FloatingMenuService extends Service implements View.OnClickListener
             mainButton.setOnClickListener(this);
             destroyButton = myFloatingView.findViewById(R.id.destroy);
             destroyButton.setOnClickListener(this);
+            myFloatingView.findViewById(R.id.pick).setOnClickListener(this);
+            myFloatingView.findViewById(R.id.battle).setOnClickListener(this);
         }
 
            return START_NOT_STICKY;
@@ -162,6 +176,16 @@ public class FloatingMenuService extends Service implements View.OnClickListener
             if (ActionService.instance != null) {
                 ActionService.instance.handleAction(action);
             }
+        } else if (id == R.id.pick) {
+            // Pause the bot while the user marks a spot on the game screen.
+            if (isRunning) {
+                isRunning = false;
+                updateMainButton();
+                if (ActionService.instance != null) ActionService.instance.handleAction("pause");
+            }
+            SpotPicker.chooseAndPick(this);
+        } else if (id == R.id.battle) {
+            showBattleChoice();
         } else if (id == R.id.destroy) {
             isRunning = false;
             fragment.updateClient(false);
@@ -179,6 +203,40 @@ public class FloatingMenuService extends Service implements View.OnClickListener
         super.onDestroy();
         mWindowManager.removeView(myFloatingView);
         unregisterReceiver(screenReceiver);
+    }
+
+    /** Raid / Max Battle / stop. Starts the bot if it is paused. */
+    private void showBattleChoice() {
+        final ActionService service = ActionService.instance;
+        if (service == null || service.actionLoop == null) {
+            Toast.makeText(this, R.string.battle_start_first, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] choices = {getString(R.string.battle_raid), getString(R.string.battle_max),
+                getString(R.string.battle_rocket), getString(R.string.battle_rewards), getString(R.string.battle_stop)};
+        android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(
+                new android.view.ContextThemeWrapper(this, android.R.style.Theme_DeviceDefault_Dialog_Alert))
+                .setTitle(R.string.battle_title)
+                .setItems(choices, (d, which) -> {
+                    if (which == 4) {
+                        service.actionLoop.stopBattle();
+                        return;
+                    }
+                    service.actionLoop.requestBattle(which == 0
+                            ? com.juancavr6.regibot.executor.extras.BattleRoutine.RAID
+                            : which == 1 ? com.juancavr6.regibot.executor.extras.BattleRoutine.MAX_BATTLE
+                            : which == 2 ? com.juancavr6.regibot.executor.extras.BattleRoutine.ROCKET
+                            : com.juancavr6.regibot.executor.extras.BattleRoutine.REWARDS);
+                    if (!isRunning) {
+                        isRunning = true;
+                        updateMainButton();
+                        service.handleAction("resume");
+                    }
+                })
+                .setNegativeButton(R.string.picker_cancel, null)
+                .create();
+        if (dialog.getWindow() != null) dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
+        dialog.show();
     }
 
     public void onModelsLoaded() {

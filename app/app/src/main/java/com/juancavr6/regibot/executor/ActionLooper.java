@@ -13,6 +13,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 
 import com.juancavr6.regibot.controller.SettingsController;
+import com.juancavr6.regibot.executor.extras.ExtrasManager;
 import com.juancavr6.regibot.ml.ModelHandler;
 import com.juancavr6.regibot.services.ActionService;
 import com.juancavr6.regibot.services.FloatingMenuService;
@@ -28,8 +29,12 @@ public class ActionLooper implements Runnable {
     private final  ActionService service;
 
     //Running flags
-    private boolean isRunning;
-    private boolean isPaused;
+    private volatile boolean isRunning;
+    private volatile boolean isPaused;
+
+    //Extra routines: gifts, gym berries, GO Plus reconnect
+    private ExtrasManager extras;
+    private volatile int battleRequest;
 
     //Models instances
     private ModelHandler.Detector
@@ -60,6 +65,7 @@ public class ActionLooper implements Runnable {
     public void run() {
         try {
             if(model_map==null) loadModels();
+            if(extras==null) extras = new ExtrasManager(service, this);
             controller.reloadAllValues();
 
             if (FloatingMenuService.instance != null) {
@@ -78,6 +84,12 @@ public class ActionLooper implements Runnable {
             while (isRunning){
                 if(!isPaused){
                     try {
+                        if (battleRequest != 0 && extras != null) {
+                            int mode = battleRequest;
+                            battleRequest = 0;
+                            extras.runBattle(mode); // returns on the catch screen
+                            continue;
+                        }
                         Thread.sleep(controller.getCycleInterval());
 
                         captureScreen();
@@ -88,15 +100,23 @@ public class ActionLooper implements Runnable {
                             model_classifier.classify(lastScreenShot);
                             Log.d(TAG,"run(): Class  " + model_classifier.getClassName(0) + " " + model_classifier.getScore(0) );
 
+                            // Reward catching: the "A Pokémon has appeared!" card and the screens
+                            // between catches (read by text; the catch screen itself is left alone).
+                            boolean onEncounter = controller.isValidClassification(model_classifier)
+                                    && "encounterScreen".equals(model_classifier.getClassName(0));
+                            if (!onEncounter && extras != null && extras.rewardsOnScreen(lastScreenShot)) continue;
+
                             if(controller.isValidClassification(model_classifier)){
                                 switch (model_classifier.getClassName(0)){
                                     case "mapScreen":
+                                        if (extras != null && extras.onMapScreen(lastScreenShot)) break;
                                         taskMapScreen();
                                         break;
                                     case "pokestopScreen":
                                         taskPokestopScreen();
                                         break;
                                     case "encounterScreen":
+                                        if (extras != null) extras.beforeThrow();
                                         taskEncounterScreen();
                                         break;
                                     case "rewardScreen":
@@ -150,6 +170,27 @@ public class ActionLooper implements Runnable {
     public void resume(){ this.isPaused=false; }
     public void stop(){ this.isRunning=false; }
 
+    /** True while the bot is running and not paused. */
+    public boolean isActive(){ return isRunning && !isPaused; }
+
+    /** Screen class of a screenshot ("mapScreen", "areneScreen", ...) or null if unsure. */
+    public String classifyScreen(Bitmap bitmap){
+        if(model_classifier == null || bitmap == null) return null;
+        model_classifier.classify(bitmap);
+        if(!controller.isValidClassification(model_classifier)) return null;
+        return model_classifier.getClassName(0);
+    }
+
+    public ModelHandler.Detector mapDetector(){ return model_map; }
+
+    /** Asks the loop to fight the raid (1) or Max Battle (2) on screen. */
+    public void requestBattle(int mode){ battleRequest = mode; }
+
+    public void stopBattle(){
+        battleRequest = 0;
+        if (extras != null) extras.stopBattle();
+    }
+
     private void taskMapScreen() throws InterruptedException{
         model_map.detect(lastScreenShot);
         Log.d(TAG , "run(): Scanning the map : " + model_map.getDetectionList().toString());
@@ -192,6 +233,7 @@ public class ActionLooper implements Runnable {
             if(boundingBoxIndex > -1 && dynamicBoxIndex > -1){
 
                 manageThrow(boundingBoxIndex,pokeballCoords);
+                if (extras != null) extras.afterThrow();
 
             }
         }
@@ -482,7 +524,9 @@ public class ActionLooper implements Runnable {
 
         model_predictor.predict(normalizedInput);
 
-        if(controller.shouldFastCatch()){
+        // Reward catching uses the aimed throw: fast catch taps the screen first and misses more.
+        boolean rewardsActive = extras != null && extras.rewardsActive();
+        if(controller.shouldFastCatch() && !rewardsActive){
             performActionTap(new RectF(0,0,service.displayWidth,service.displayHeight));
             synchronized(lock){lock.wait(controller.getWaitTimeout());}
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PikaBot logo, one colour (tinted by the layout): robot head with a lightning-bolt antenna. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#000000"
+        android:pathData="M58,14 L46,29 L53,29 L49,38 L63,23 L56,23 L60,14 Z" />
+    <path android:fillColor="#000000" android:pathData="M22,52 H28 V66 H22 Z" />
+    <path android:fillColor="#000000" android:pathData="M80,52 H86 V66 H80 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#000000" android:strokeWidth="4"
+        android:pathData="M42,36 H66 A14,14 0 0 1 80,50 V68 A14,14 0 0 1 66,82 H42 A14,14 0 0 1 28,68 V50 A14,14 0 0 1 42,36 Z" />
+    <path android:fillColor="#000000" android:pathData="M39,56 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+    <path android:fillColor="#000000" android:pathData="M59,56 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+    <path android:strokeColor="#000000" android:strokeWidth="3.5" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M44,68 Q54,76 64,68" />
+</vector>

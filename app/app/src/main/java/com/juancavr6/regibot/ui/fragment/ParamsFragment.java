@@ -15,6 +15,7 @@ import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceGroup;
 
 import com.juancavr6.regibot.R;
+import com.juancavr6.regibot.controller.ExtrasSettings;
 import com.juancavr6.regibot.controller.SettingsValuesProvider;
 
 
@@ -59,10 +60,20 @@ public class ParamsFragment extends PreferenceFragmentCompat {
             } else if (pref instanceof EditTextPreference) {
                 EditTextPreference editTextPref = (EditTextPreference) pref;
 
+                // Extra-task text settings (words, names, item list) keep the plain text editor.
+                if (pref.getKey() != null && pref.getKey().startsWith("extra_")
+                        && !ExtrasSettings.RANGES.containsKey(pref.getKey())) continue;
+
                 String summary = editTextPref.getSummary()!=null ? editTextPref.getSummary().toString() : "";
                 String stringSymbol;
                 int maxValue,minValue;
-                if (getString(R.string.preferences_key_max_results).equals(pref.getKey()))
+                if (ExtrasSettings.RANGES.containsKey(pref.getKey()))
+                {
+                    stringSymbol = ExtrasSettings.UNITS.get(pref.getKey());
+                    minValue = ExtrasSettings.RANGES.get(pref.getKey())[0];
+                    maxValue = ExtrasSettings.RANGES.get(pref.getKey())[1];
+                }
+                else if (getString(R.string.preferences_key_max_results).equals(pref.getKey()))
                 {
                     stringSymbol = " max";
                     maxValue = 20;

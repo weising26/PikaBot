@@ -39,6 +39,9 @@ dependencies {
     //TensorFlow Lite dependency
     implementation 'org.tensorflow:tensorflow-lite:2.14.0'
 
+    //ML Kit text recognition (bundled model, runs on device) for the gift / gym / GO Plus routines
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+
     //GSON
     implementation 'com.google.code.gson:gson:2.10.1'
 

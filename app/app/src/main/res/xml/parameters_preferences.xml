@@ -127,4 +127,394 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/extras_title_gifts">
+        <Preference
+            android:selectable="false"
+            android:summary="@string/extras_desc_spots" />
+        <SwitchPreferenceCompat
+            android:key="extra_gifts_enabled"
+            android:title="@string/extras_gifts_enabled"
+            android:summary="@string/extras_desc_gifts_enabled"
+            android:defaultValue="false" />
+        <SwitchPreferenceCompat
+            android:key="extra_gifts_open"
+            android:title="@string/extras_gifts_open"
+            android:summary="@string/extras_desc_gifts_open"
+            android:defaultValue="true"
+            android:dependency="extra_gifts_enabled" />
+        <SwitchPreferenceCompat
+            android:key="extra_gifts_send"
+            android:title="@string/extras_gifts_send"
+            android:summary="@string/extras_desc_gifts_send"
+            android:defaultValue="true"
+            android:dependency="extra_gifts_enabled" />
+        <EditTextPreference
+            android:key="extra_gifts_interval"
+            android:title="@string/extras_interval"
+            android:summary="@string/extras_desc_gifts_interval"
+            android:dialogTitle="@string/displayText_enter"
+            android:inputType="number"
+            android:defaultValue="60"
+            android:dependency="extra_gifts_enabled" />
+        <EditTextPreference
+            android:key="extra_gifts_max_friends"
+            android:title="@string/extras_gifts_max_friends"
+            android:summary="@string/extras_desc_gifts_max_friends"
+            android:dialogTitle="@string/displayText_enter"
+            android:inputType="number"
+            android:defaultValue="40"
+            android:dependency="extra_gifts_enabled" />
+        <EditTextPreference
+            android:key="extra_gifts_open_limit"
+            android:title="@string/extras_gifts_open_limit"
+            android:summary="@string/extras_desc_gifts_open_limit"
+            android:dialogTitle="@string/displayText_enter"
+            android:inputType="number"
+            android:defaultValue="20"
+            android:dependency="extra_gifts_enabled" />
+        <EditTextPreference
+            android:key="extra_gift_search"
+            android:title="@string/extras_gift_search"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="giftable"
+            app:useSimpleSummaryProvider="true"
+            android:dependency="extra_gifts_enabled" />
+        <EditTextPreference
+            android:key="extra_gift_open_search"
+            android:title="@string/extras_gift_open_search"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="interactable&amp;!pai&amp;friendlevel0-2,friendlevel4"
+            app:useSimpleSummaryProvider="true"
+            android:dependency="extra_gifts_enabled" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/extras_title_gym">
+        <SwitchPreferenceCompat
+            android:key="extra_gym_enabled"
+            android:title="@string/extras_gym_enabled"
+            android:summary="@string/extras_desc_gym_enabled"
+            android:defaultValue="false" />
+        <EditTextPreference
+            android:key="extra_gym_interval"
+            android:title="@string/extras_interval"
+            android:summary="@string/extras_desc_gym_interval"
+            android:dialogTitle="@string/displayText_enter"
+            android:inputType="number"
+            android:defaultValue="30"
+            android:dependency="extra_gym_enabled" />
+        <EditTextPreference
+            android:key="extra_gym_berries"
+            android:title="@string/extras_gym_berries"
+            android:summary="@string/extras_desc_gym_berries"
+            android:dialogTitle="@string/displayText_enter"
+            android:inputType="number"
+            android:defaultValue="10"
+            android:dependency="extra_gym_enabled" />
+        <EditTextPreference
+            android:key="extra_gym_defenders"
+            android:title="@string/extras_gym_defenders"
+            android:summary="@string/extras_desc_gym_defenders"
+            android:dialogTitle="@string/displayText_enter"
+            android:inputType="number"
+            android:defaultValue="10"
+            android:dependency="extra_gym_enabled" />
+        <EditTextPreference
+            android:key="extra_gym_berry_list"
+            android:title="@string/extras_gym_berry"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="Razz Berry, Pinap Berry, Nanab Berry"
+            app:useSimpleSummaryProvider="true"
+            android:dependency="extra_gym_enabled" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/extras_title_goplus">
+        <SwitchPreferenceCompat
+            android:key="extra_goplus_enabled"
+            android:title="@string/extras_goplus_enabled"
+            android:summary="@string/extras_desc_goplus_enabled"
+            android:defaultValue="false" />
+        <EditTextPreference
+            android:key="extra_goplus_interval"
+            android:title="@string/extras_goplus_interval"
+            android:summary="@string/extras_desc_goplus_interval"
+            android:dialogTitle="@string/displayText_enter"
+            android:inputType="number"
+            android:defaultValue="20"
+            android:dependency="extra_goplus_enabled" />
+            </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/extras_title_battle">
+        <Preference
+            android:selectable="false"
+            android:summary="@string/extras_desc_battle" />
+        <SwitchPreferenceCompat
+            android:key="extra_battle_gem"
+            android:title="@string/extras_battle_gem"
+            android:summary="@string/extras_desc_battle_gem"
+            android:defaultValue="true" />
+        <EditTextPreference
+            android:key="extra_battle_attacker_slot"
+            android:title="@string/extras_battle_attacker_slot"
+            android:summary="@string/extras_desc_battle_attacker_slot"
+            android:dialogTitle="@string/displayText_enter"
+            android:inputType="number"
+            android:defaultValue="3" />
+        <EditTextPreference
+            android:key="extra_battle_defender_slot"
+            android:title="@string/extras_battle_defender_slot"
+            android:summary="@string/extras_desc_battle_defender_slot"
+            android:dialogTitle="@string/displayText_enter"
+            android:inputType="number"
+            android:defaultValue="1" />
+        <EditTextPreference
+            android:key="extra_battle_attacker_name"
+            android:title="@string/extras_battle_attacker_name"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue=""
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_battle_defender_name"
+            android:title="@string/extras_battle_defender_name"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue=""
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_battle_max_minutes"
+            android:title="@string/extras_battle_max_minutes"
+            android:summary="@string/extras_desc_battle_max_minutes"
+            android:dialogTitle="@string/displayText_enter"
+            android:inputType="number"
+            android:defaultValue="8" />
+        <EditTextPreference
+            android:key="extra_battle_max_phase_seconds"
+            android:title="@string/extras_battle_max_phase"
+            android:summary="@string/extras_desc_battle_max_phase"
+            android:dialogTitle="@string/displayText_enter"
+            android:inputType="number"
+            android:defaultValue="20" />
+        <SwitchPreferenceCompat
+            android:key="extra_battle_dodge"
+            android:title="@string/extras_battle_dodge"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="extra_rocket_shield"
+            android:title="@string/extras_rocket_shield"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/extras_title_bag">
+        <SwitchPreferenceCompat
+            android:key="extra_bag_enabled"
+            android:title="@string/extras_bag_enabled"
+            android:summary="@string/extras_desc_bag_enabled"
+            android:defaultValue="false" />
+        <EditTextPreference
+            android:key="extra_bag_interval"
+            android:title="@string/extras_interval"
+            android:summary="@string/extras_desc_bag_interval"
+            android:dialogTitle="@string/displayText_enter"
+            android:inputType="number"
+            android:defaultValue="120"
+            android:dependency="extra_bag_enabled" />
+        <com.juancavr6.regibot.ui.BagRulesPreference
+            android:key="extra_bag_rules"
+            android:title="@string/extras_bag_rules"
+            android:defaultValue="Potion=0, Super Potion=0, Hyper Potion=0"
+            android:dependency="extra_bag_enabled" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/extras_title_words"
+        app:initialExpandedChildrenCount="1">
+        <Preference
+            android:selectable="false"
+            android:summary="@string/extras_desc_words" />
+        <EditTextPreference
+            android:key="extra_text_friends"
+            android:title="@string/extras_word_friends"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="FRIENDS"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_open"
+            android:title="@string/extras_word_open"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="OPEN"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_send_gift"
+            android:title="@string/extras_word_send_gift"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="SEND GIFT,SEND A GIFT"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_send"
+            android:title="@string/extras_word_send"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="SEND"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_open_stop"
+            android:title="@string/extras_word_open_stop"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="MORE GIFTS,BAG IS FULL,ITEM BAG IS FULL"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_no_gifts"
+            android:title="@string/extras_word_no_gifts"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="NO GIFTS,ANY GIFTS"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_claim_all"
+            android:title="@string/extras_word_claim_all"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="CLAIM ALL"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_start_encounter"
+            android:title="@string/extras_word_start_encounter"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="START ENCOUNTER"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_dismiss"
+            android:title="@string/extras_word_dismiss"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="OK,CLOSE,TAP TO CONTINUE,GO TO SUMMARY,GO TO BONUS CHALLENGE"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_battle"
+            android:title="@string/extras_word_battle"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="BATTLE,USE THIS PARTY"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_connect"
+            android:title="@string/extras_word_connect"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="CONNECT,RECONNECT"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_rejoin"
+            android:title="@string/extras_word_rejoin"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="REJOIN"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_battle_end"
+            android:title="@string/extras_word_battle_end"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="REWARDS,FRIENDSHIP LEVEL INCREASED,USE A LUCKY EGG,TRAINER ACHIEVEMENTS,GO TO SUMMARY,GO TO BONUS CHALLENGE,OUT OF TIME,TIME IS UP"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_items"
+            android:title="@string/extras_word_items"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="ITEMS"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_discard_confirm"
+            android:title="@string/extras_word_discard_confirm"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="YES"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_passenger"
+            android:title="@string/extras_word_passenger"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="PASSENGER"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_exit_game"
+            android:title="@string/extras_word_exit_game"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="EXIT POKEMON GO"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_cancel"
+            android:title="@string/extras_word_cancel"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="CANCEL"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_popup_buttons"
+            android:title="@string/extras_word_popup_buttons"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="SKIP"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_max_phase"
+            android:title="@string/extras_word_max_phase"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="MAX MOVE LEFT,MAX MOVES LEFT"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_meter"
+            android:title="@string/extras_word_meter"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="ALMOST FULL"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_meter_charged"
+            android:title="@string/extras_word_meter_charged"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="METER CHARGED"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_dodge"
+            android:title="@string/extras_word_dodge"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="ATTACK INCOMING"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_lucky_egg"
+            android:title="@string/extras_word_lucky_egg"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="USE A LUCKY EGG"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_lobby"
+            android:title="@string/extras_word_lobby"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="READY,BATTLE PARTY,MEGA EVOLVE,IN LOBBY,PRIVATE GROUP,JOIN THE RAID BATTLE,SELECT YOUR POKEMON"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_search"
+            android:title="@string/extras_word_search"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="SEARCH"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_today"
+            android:title="@string/extras_word_today"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="TODAY"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_gyms"
+            android:title="@string/extras_word_gyms"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="POKEMON IN GYMS"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_connecting"
+            android:title="@string/extras_word_connecting"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="CONNECTING"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_discard_cancel"
+            android:title="@string/extras_word_discard_cancel"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="NO,CANCEL"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="extra_text_discard_title"
+            android:title="@string/extras_word_discard_title"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="DISCARD"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
 </PreferenceScreen>

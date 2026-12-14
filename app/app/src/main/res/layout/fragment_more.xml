@@ -23,6 +23,7 @@
                 android:layout_height="30dp"/>
 
             <include layout="@layout/widget_kofi"
+                android:visibility="gone"
                 android:id="@+id/imageKofi"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -196,7 +197,7 @@
                 app:cardElevation="6dp"
                 app:cardCornerRadius="8dp"
                 android:foreground="?attr/selectableItemBackground"
-                android:tag="https://github.com/Juancavr6/RegiBot/releases"
+                android:tag="https://github.com/weising26/PikaBot/releases"
                 >
 
                 <LinearLayout
@@ -292,7 +293,7 @@
                 app:cardElevation="6dp"
                 app:cardCornerRadius="8dp"
                 android:foreground="?attr/selectableItemBackground"
-                android:tag="https://github.com/Juancavr6"
+                android:tag="https://github.com/weising26/PikaBot"
                 >
 
                 <LinearLayout
@@ -340,13 +341,14 @@
 
                 <ImageView
                     android:id="@+id/x_logo"
+                    android:visibility="gone"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
                     android:padding="9dp"
                     android:layout_gravity="center"
                     android:layout_marginHorizontal="5dp"
                     android:src="@drawable/logo_x"
-                    android:tag="https://x.com/juancavr6"
+                    android:tag="https://github.com/weising26/PikaBot"
                     style="@style/VectorTintStyle"/>
 
                 <ImageView
@@ -357,7 +359,7 @@
                     android:layout_gravity="center"
                     android:layout_marginHorizontal="5dp"
                     android:src="@drawable/logo_github"
-                    android:tag="https://github.com/Juancavr6"
+                    android:tag="https://github.com/weising26/PikaBot"
                     style="@style/VectorTintStyle"/>
 
             </LinearLayout>

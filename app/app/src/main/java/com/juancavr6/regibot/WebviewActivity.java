@@ -31,7 +31,7 @@ public class WebviewActivity extends AppCompatActivity {
         myWebView.setWebViewClient(new WebViewClient());
 
         // Cargar una URL
-        myWebView.loadUrl("https://github.com/Juancavr6/RegiBot/blob/main/README.md");
+        myWebView.loadUrl("https://github.com/weising26/PikaBot/blob/main/README.md");
 
         // Configurar el botón de retroceso
         backButton = findViewById(R.id.buttonBack);

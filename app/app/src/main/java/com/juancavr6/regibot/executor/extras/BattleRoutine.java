@@ -1,0 +1,339 @@
+package com.juancavr6.regibot.executor.extras;
+
+import android.graphics.Bitmap;
+import android.util.Log;
+
+import com.juancavr6.regibot.controller.ExtrasSettings;
+import com.juancavr6.regibot.controller.ExtrasSettings.Anchor;
+import com.juancavr6.regibot.executor.ActionLooper;
+import com.juancavr6.regibot.executor.Gestures;
+import com.juancavr6.regibot.ml.TextFinder;
+import com.juancavr6.regibot.services.ActionService;
+import com.juancavr6.regibot.utils.CrashLogger;
+import com.juancavr6.regibot.utils.ScreenColors;
+
+import java.util.Collections;
+
+/**
+ * Fights a raid or a Max Battle that the user has started, then taps through the result
+ * screens until the catch screen, where the normal bot loop catches.
+ *
+ * Both: taps the arena for fast attacks and taps both charged move buttons (a button that is
+ * not ready ignores the tap). When "ATTACK INCOMING" shows (three stripes over the boss's
+ * head), swipes sideways to dodge. Taps "Rejoin" if the whole team faints.
+ *
+ * Raid: in shadow raids also taps the Purified Gem button, if it is marked.
+ *
+ * Max Battle (seen on the phone): team slots 1 and 2 are defenders that take the boss's hits
+ * while the fast attacks and the Max orb charge the Max Meter. When the meter label says
+ * "ALMOST FULL!" the bot taps in small bursts and looks after each one. Once full, the game
+ * shows "Meter charged!" with a short countdown and the team on the right: the bot taps the
+ * attacker there (slot 3 by default), which Dynamaxes it. In the Max phase the bottom shows
+ * GUARD, the Max attack (middle) and SPIRIT, with "N Max Moves left": the bot taps the middle
+ * one for every Max Move, then switches back to the defender with the switch button (bottom
+ * right) and the team menu.
+ *
+ * After a win: REWARDS, then GO TO BONUS CHALLENGE, then the catch screen with Premier Balls,
+ * where the normal loop catches. The rewards screen also has a coin EXCHANGE button, so the
+ * bot only taps buttons it can read, never a blind tap.
+ */
+public class BattleRoutine extends Routine {
+
+    public static final int RAID = 1, MAX_BATTLE = 2, ROCKET = 3;
+    /** Not a battle: catch reward encounters with berries (see RewardCatchRoutine). */
+    public static final int REWARDS = 4;
+
+    /** Meter share at which to tap in small bursts (the label then says "ALMOST FULL!"). */
+    private static final float METER_SLOW = 0.95f;
+
+    private volatile boolean stopRequested;
+    private int active; // team slot that is in battle now
+
+    public BattleRoutine(ActionService service, ActionLooper looper, Gestures g, TextFinder ocr, ExtrasSettings s) {
+        super("BattleRoutine", service, looper, g, ocr, s);
+    }
+
+    public void requestStop() {
+        stopRequested = true;
+    }
+
+    @Override
+    protected void checkActive() throws Abort {
+        if (stopRequested) throw new Abort();
+        super.checkActive();
+    }
+
+    public void run(int mode) {
+        stopRequested = false;
+        active = 1; // the party lead goes in first
+        try {
+            toast(mode == MAX_BATTLE ? "RegiBot: Max Battle" : mode == ROCKET ? "RegiBot: Rocket battle" : "RegiBot: raid");
+            if (mode == ROCKET) rocketFight();
+            else fight(mode);
+        } catch (Abort a) {
+            toast("RegiBot: battle stopped");
+        } catch (RuntimeException e) {
+            CrashLogger.logCrash(e);
+            Log.e(tag, "failed", e);
+        }
+    }
+
+    private void fight(int mode) throws Abort {
+        long end = System.currentTimeMillis() + s.battleMaxMs();
+        while (System.currentTimeMillis() < end) {
+            Bitmap bmp = shot();
+            if ("encounterScreen".equals(looper.classifyScreen(bmp))) {
+                toast("RegiBot: catching");
+                return; // the normal loop catches it
+            }
+            TextFinder.Result r = read(bmp);
+
+            // Lobby, team screen or the Mega Evolve question: no taps here (a charged-move tap
+            // would open the party swap screen); the player makes these choices.
+            if (r.contains(s.words(ExtrasSettings.TEXT_LOBBY))
+                    && !r.contains(s.words(ExtrasSettings.TEXT_BATTLE_END))) {
+                pause(1500);
+                continue;
+            }
+
+            TextFinder.Line rejoin = r.findContaining(s.words(ExtrasSettings.TEXT_REJOIN));
+            if (rejoin != null) {
+                Log.i(tag, "team fainted, rejoining");
+                g.tap(rejoin.box);
+                active = 1;
+                pause(3000);
+                continue;
+            }
+            if (r.contains(s.words(ExtrasSettings.TEXT_BATTLE_END))) {
+                tapThroughToCatch();
+                return;
+            }
+            if (mode == MAX_BATTLE && r.contains(s.words(ExtrasSettings.TEXT_MAX_PHASE))) {
+                maxPhase();
+                continue;
+            }
+            if (s.battleDodge() && r.contains(s.words(ExtrasSettings.TEXT_DODGE))) {
+                dodge();
+                continue;
+            }
+
+            if (mode == MAX_BATTLE) {
+                if (r.contains(s.words(ExtrasSettings.TEXT_METER_CHARGED))) {
+                    chooseAttacker();
+                    continue;
+                }
+                if (r.contains(s.words(ExtrasSettings.TEXT_METER))
+                        || ScreenColors.maxMeterFill(bmp) >= METER_SLOW) {
+                    // Nearly full: a few fast attacks, then look again, so the bot catches the
+                    // short "Meter charged!" countdown.
+                    ExtrasSettings.Spot arena = s.spot(Anchor.BATTLE_TAP);
+                    for (int i = 0; i < 3; i++) {
+                        checkActive();
+                        g.tapRel(arena.x, arena.y);
+                        pause(70);
+                    }
+                    continue;
+                }
+            }
+
+            // Fast attacks, then the charged moves (ignored while not ready).
+            ExtrasSettings.Spot arena = s.spot(Anchor.BATTLE_TAP);
+            for (int i = 0; i < 6; i++) {
+                checkActive();
+                g.tapRel(arena.x, arena.y);
+                pause(70);
+            }
+            tapSpot(Anchor.CHARGED_1);
+            tapSpot(Anchor.CHARGED_2);
+            if (mode == MAX_BATTLE) {
+                tapSpot(Anchor.MAX_ORB);
+            } else if (s.battleGem() && s.spot(Anchor.PURIFIED_GEM).marked) {
+                tapSpot(Anchor.PURIFIED_GEM);
+            }
+        }
+        toast("RegiBot: battle time limit reached");
+    }
+
+    // ---- Team GO Rocket (from a recorded grunt battle on the user's phone) ----
+
+    /** Fast attacks: where the user taps (65%, 75%), about six times a second. */
+    private static final float ROCKET_TAP_X = 0.65f, ROCKET_TAP_Y = 0.75f;
+    /** Charged move buttons; the top half of a ready button is bright (about 200-255), a charging one dark (under 130). */
+    private static final float ROCKET_CHARGED_Y = 0.875f, ROCKET_READY = 170f;
+    private static final float[] ROCKET_CHARGED_X = {0.31f, 0.69f};
+
+    /**
+     * Grunt screen: BATTLE. Party: USE THIS PARTY. Fight: fast-attack taps; when a charged move
+     * button is ready, tap it and zigzag a finger across the bubbles for 5 seconds (the user's
+     * way). "Use a Protect Shield?": the shield, or NOT NOW if shields are off in Parameters.
+     * After the win the grunt's speech and the summary are tapped through until the
+     * "Bonus Challenge" catch screen, where the normal loop catches the Shadow Pokémon.
+     */
+    private void rocketFight() throws Abort {
+        long end = System.currentTimeMillis() + s.battleMaxMs();
+        boolean over = false;
+        while (System.currentTimeMillis() < end) {
+            Bitmap bmp = shot();
+            if ("encounterScreen".equals(looper.classifyScreen(bmp))) {
+                toast("RegiBot: catching");
+                return;
+            }
+            TextFinder.Result r = read(bmp);
+
+            if (r.contains(Collections.singletonList("PROTECT SHIELD"))) {
+                if (s.rocketShield()) {
+                    Log.i(tag, "using a shield");
+                    g.tapRel(0.5f, 0.82f);
+                } else {
+                    TextFinder.Line notNow = r.findContaining(Collections.singletonList("NOT NOW"));
+                    if (notNow != null) g.tap(notNow.box);
+                }
+                pause(1500);
+                continue;
+            }
+            TextFinder.Line party = r.findContaining(Collections.singletonList("USE THIS PARTY"));
+            if (party != null) {
+                g.tap(party.box);
+                pause(3000);
+                continue;
+            }
+            if (!over) {
+                TextFinder.Line battle = r.findExact(Collections.singletonList("BATTLE"));
+                if (battle != null) {
+                    Log.i(tag, "grunt screen: BATTLE");
+                    g.tap(battle.box);
+                    pause(3000);
+                    continue;
+                }
+            }
+            if (r.contains(java.util.Arrays.asList("SUMMARY", "GRUNT DEFEATED", "BONUS CHALLENGE",
+                    "POKEMON REMAINING", "PURIFIER", "HERO"))) {
+                over = true;
+            }
+            if (over) {
+                // Speech and summary screens move on with a tap; nothing here costs anything.
+                g.tapRel(0.5f, 0.5f);
+                pause(2000);
+                continue;
+            }
+
+            int ready = -1;
+            for (int i = 0; i < ROCKET_CHARGED_X.length; i++) {
+                if (ScreenColors.brightness(bmp, ROCKET_CHARGED_X[i], ROCKET_CHARGED_Y, 0.012f) > ROCKET_READY) {
+                    ready = i;
+                    break;
+                }
+            }
+            if (ready >= 0) {
+                Log.i(tag, "charged move " + (ready + 1) + " ready");
+                g.tapRel(ROCKET_CHARGED_X[ready], ROCKET_CHARGED_Y);
+                pause(1200);
+                g.zigzagRel(0.66f, 0.80f, 20, 5000);
+                pause(1000);
+                continue;
+            }
+            for (int i = 0; i < 8; i++) {
+                checkActive();
+                g.tapRel(ROCKET_TAP_X, ROCKET_TAP_Y);
+                pause(140);
+            }
+        }
+        toast("RegiBot: battle time limit reached");
+    }
+
+    /** Swipes sideways across the arena when an attack is coming (three stripes over the boss). */
+    private void dodge() throws Abort {
+        Log.i(tag, "attack incoming, dodging");
+        g.swipeRel(0.80f, 0.60f, 0.20f, 0.60f, 120);
+        pause(700);
+    }
+
+    /** "Meter charged!": tap the attacker in the team list on the right, which Dynamaxes it. */
+    private void chooseAttacker() throws Abort {
+        int slot = s.attackerSlot();
+        Log.i(tag, "Meter charged; choosing slot " + slot);
+        tapSpot(slot == 1 ? Anchor.CHARGED_SLOT_1 : slot == 2 ? Anchor.CHARGED_SLOT_2 : Anchor.CHARGED_SLOT_3);
+        active = slot;
+        pause(2500);
+        for (int i = 0; i < 3; i++) {
+            if (read().contains(s.words(ExtrasSettings.TEXT_MAX_PHASE))) {
+                maxPhase();
+                return;
+            }
+            pause(1500);
+        }
+    }
+
+    /** In the Max phase: tap the middle Max attack for each Max Move, then back to the defender. */
+    private void maxPhase() throws Abort {
+        Log.i(tag, "Max phase");
+        long end = System.currentTimeMillis() + Math.max(s.maxPhaseMs(), 30_000L);
+        int gone = 0;
+        while (System.currentTimeMillis() < end) {
+            tapSpot(Anchor.MAX_MOVE_ATTACK);
+            pause(2500);
+            boolean stillMax = read().contains(s.words(ExtrasSettings.TEXT_MAX_PHASE));
+            gone = stillMax ? 0 : gone + 1;
+            if (gone >= 2) break;
+        }
+        Log.i(tag, "Max phase over; defender is slot " + s.defenderSlot());
+        pause(1500);
+        if (active != s.defenderSlot()) swapTo(s.defenderSlot());
+    }
+
+    /**
+     * Switches to a team slot. If the Pokémon's name is set it is tapped wherever it shows
+     * (a full meter may already show the team); otherwise the switch button opens the team and
+     * the marked slot is tapped.
+     */
+    private void swapTo(int slot) throws Abort {
+        String name = slot == s.attackerSlot() ? s.attackerName()
+                : slot == s.defenderSlot() ? s.defenderName() : "";
+        tapSpot(Anchor.SWAP_BUTTON);
+        pause(1500);
+        if (!tapName(name)) {
+            tapSpot(slot == 1 ? Anchor.MAX_SLOT_1 : slot == 2 ? Anchor.MAX_SLOT_2 : Anchor.MAX_SLOT_3);
+        }
+        pause(1500);
+        active = slot;
+        Log.i(tag, "switched to slot " + slot);
+    }
+
+    /**
+     * Taps this name in the open team menu. The shortest matching line wins, so the menu entry
+     * ("Zamazenta✓") is chosen over battle text such as "ZAMAZENTA USED BEHEMOTH BASH!".
+     */
+    private boolean tapName(String name) throws Abort {
+        if (name.isEmpty()) return false;
+        TextFinder.Line line = read().findContaining(Collections.singletonList(name));
+        if (line == null) return false;
+        g.tap(line.box);
+        pause(1500);
+        return true;
+    }
+
+    /** Taps through the result and bonus-ball screens until the catch screen (or the map). */
+    private void tapThroughToCatch() throws Abort {
+        toast("RegiBot: battle over");
+        for (int i = 0; i < 40; i++) {
+            Bitmap b = shot();
+            String screen = looper.classifyScreen(b);
+            if ("encounterScreen".equals(screen) || "mapScreen".equals(screen)) return;
+            TextFinder.Result r = read(b);
+            // The XP screen offers "USE A LUCKY EGG"; never tap it, close the screen with the X
+            // just below it instead (measured: button at 0.843 of the height, X at 0.938).
+            TextFinder.Line egg = r.findContaining(s.words(ExtrasSettings.TEXT_LUCKY_EGG));
+            if (egg != null) {
+                float y = Math.min(0.97f, egg.box.centerY() / (float) b.getHeight() + 0.095f);
+                Log.i(tag, "XP screen: closing with the X");
+                g.tapRel(0.5f, y);
+                pause(1500);
+                continue;
+            }
+            // Only buttons it can read: the rewards screen also has a coin EXCHANGE button.
+            TextFinder.Line d = r.findExact(s.words(ExtrasSettings.TEXT_DISMISS));
+            if (d != null) g.tap(d.box);
+            pause(1500);
+        }
+    }
+}

@@ -1,122 +1,89 @@
-![logo](docs/images/logo02.png)
+<img src="docs/images/pikabot-logo.png" alt="PikaBot logo" width="140">
 
-[![Platform](https://img.shields.io/badge/platform-android-green.svg)](http://developer.android.com/index.html)
-[![API](https://img.shields.io/badge/API-30%2B-darkgreen.svg?style=flat)](https://developer.android.com/about/versions/11)
-[![X](https://img.shields.io/badge/X-@juancavr6-darkblue.svg?style=flat)](http://twitter.com/juancavr6)
+# PikaBot
 
-## Introduction
-RegiBot is a tool designed to simulate basic actions in Pokemon GO using computer vision and Accessibility permissions.
+[![Platform](https://img.shields.io/badge/platform-android-yellow.svg)](https://developer.android.com)
+[![API](https://img.shields.io/badge/API-30%2B-yellow.svg?style=flat)](https://developer.android.com/about/versions/11)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
-- [Demo video](https://youtu.be/vDXfKY8P7DU)
+PikaBot is an Android helper for Pokémon GO that takes care of the repetitive chores around the game: gifts, gym berries, bag cleanup, GO Plus+ reconnecting, Max Battles, raids, Team GO Rocket battles and catching reward Pokémon.
 
+It works with Android's Accessibility service: it reads the screen (on-device text recognition and image models, nothing is sent over the network) and taps for you.
 
-- [Download APK](https://github.com/Juancavr6/RegiBot/releases)
+> PikaBot is a fan project. It is not affiliated with or endorsed by Niantic, Nintendo, The Pokémon Company or Game Freak. Automating the game may break its terms of service; use it at your own risk.
 
-<img src="docs/images/demo.gif" alt="Demo gif" width="300">
+---
 
+## Features
+
+### Runs on its own, from the map
+Turn each one on under **Parameters**.
+
+- **Gifts.** It searches your friend list and goes through those friends one by one.
+  - **Opening:** first it opens waiting gifts, using the search `interactable&!pai&friendlevel0-2,friendlevel4`, up to a daily limit.
+  - **Sending:** then it searches `giftable` and sends the first gift in your list to each friend whose Send Gift icon is still coloured.
+- **Gym berries.** It goes to Research › Today › *Pokémon in Gyms* and opens each of your defenders' gyms remotely.
+  - It feeds each defender **10 berries**, using **Razz, then Pinap, then Nanab**. When one runs out it moves to the next.
+  - It never feeds **Golden Razz** or **Silver Pinap**.
+  - Before each tap, it checks that the selected berry's count matches the berry list. It keeps to the game's limit of 10 Pokémon per 30 minutes.
+- **Bag cleanup.** A tick-box list: tick an item and set how many to keep, and it discards the extras.
+  - Unticked items are never touched.
+  - It only confirms a discard if the number in the window equals *count − keep*.
+- **GO Plus+ reconnect.** It watches the Plus+ icon at the top right of the map and taps it when it fades.
+- **Popups.** It answers "You're going too fast!" with **I'M A PASSENGER**, skips the sleep summary, and cancels "Do you want to exit Pokémon GO?".
+
+### On demand, from the red battle button
+- **Catch reward Pokémon.** For GO Pass and other reward lists.
+  - It taps **CLAIM ALL**, then **START ENCOUNTER** on each "A Pokémon has appeared!" card. It never taps **LATER**.
+  - Before each throw it feeds a **Pinap Berry**, falling back to Razz, then Nanab.
+  - It taps through the XP screen, and stops after the last Pokémon.
+- **Max Battle.**
+  - Slots 1–2 are your defenders and slot 3 your attacker.
+  - It taps to charge the Max Meter. On *Meter charged!* it switches to the attacker and uses the middle Max Move, then switches back.
+  - It dodges when **ATTACK INCOMING** shows.
+- **Raid.**
+  - Taps fast and charged attacks.
+  - In the lobby and on the team and Mega Evolve screens it waits for you.
+  - After a win it closes the XP screen with the **X** (never **USE A LUCKY EGG**), then goes to the summary and the bonus catch.
+- **Team GO Rocket battle.** Battle, party, attacks, charged-move bubbles, shields, then the Shadow Pokémon catch.
+
+If your game isn't in English, change the words PikaBot looks for under **Parameters › Words on screen**. The default screen spots were measured on a 1280×2772 phone; on other phones, mark them with the target button on the floating menu.
 
 ---
 
 ## Requirements
 
-- **Minimum Android version**: <ins>11.0</ins>  (API 30)  
-- **Architecture**: arm64-v8a / x86  
-- **Requested permissions**:  
-  - Accessibility  
-  - Display over other apps  
+- Android 11 or newer (API 30), arm64-v8a or x86. Emulators using x86_64 aren't supported.
+- Permissions: **Accessibility** and **Display over other apps**.
 
-> ⚠️ **Note:** The app is not compatible with emulators using *x86_64* architecture.
+## Installing
 
----
+1. Allow installing from unknown sources, then install the APK.
+2. Turn on PikaBot under Settings › Accessibility. If the switch is greyed out, first go to Settings › Apps › PikaBot › ⋮ › **Allow restricted settings**.
+3. Open PikaBot, tap **START**, and wait for the play button on the floating menu. Start it from the **map screen**.
 
-## Installation Recommendations
+You can turn off spinning PokéStops and catching map Pokémon under **Priority order**. The features above keep running.
 
-Before installing, make sure to enable the *"Install from unknown sources"* option on your Android device.
+## Building
 
-- **Enable Accessibility**: 
-Accessibility permissions are strictly required, as they are what allow the app to perform actions on the screen.  
-If the Accessibility toggle is blocked, you’ll need to **enable restricted settings** first.
+```
+cd app
+./gradlew assembleDebug
+```
 
-- **Enable Restricted Settings**:  
-  This option is usually required in order to activate Accessibility for the app. While it may vary depending on the device, it can generally be enabled like this:
-
-    -   Settings > Apps > RegiBot > ︙ > Allow restricted settings
-    
-> ⚠️ On Android 15, this option may not be accessible on certain devices.
- This [Reddit post](https://www.reddit.com/r/accessibility/comments/1idl3gb/how_to_enable_accessibility_permission_for/) provides some insight on the issue.
-
-
-
+The APK is written to `app/app/build/outputs/apk/debug/`.
 
 ---
 
-## Usage 
+## Credits
 
-If the necessary permissions are granted (you can check this from the app under **More > Permissions**), you're ready to start the bot.
+PikaBot started from **[RegiBot](https://github.com/Juancavr6/RegiBot) by Juancavr6**, released under the MIT License. RegiBot provides:
+- the Accessibility service and floating menu;
+- the screen classifier and detection models;
+- the map, PokéStop and catch actions.
 
-- When you tap **START**, wait for the play button (▶) to appear in the floating menu.  
-❗Before pressing it:  
- **Make sure you're not on a loading screen or outside of Pokemon GO, or the bot may start performing actions on your screen!**
- Ideally, wait until you're on the **map screen**.
+PikaBot reuses these with thanks. RegiBot's copyright and licence notice are kept in [LICENSE](LICENSE); see [CREDITS.md](CREDITS.md).
 
-- Keep in mind that the app may get stuck on screens that are not typically part of the capture/spin PokeStops flow.  
-**Examples of screens the app is (probably) not able to handle properly:**
-![Unhandled examples](docs/images/examples.jpg)
+## License
 
-
-## Parameters
-**There's no need to change any setting by default**, but in certain situations, some adjustments may be useful:
-
-- **Priority Order**:  
-  You can enable/disable Pokemon catching or PokeStop spinning, or reorder them to set priority.  
-  *RocketStops are handled separately, as the model tends to confuse them frequently.*
-
-- **Fast Catch**:  
-  Uses the classic fast-catch technique to speed up encounters.  
-  If you're experiencing issues or prefer to ensure successful catches, you can disable this — the bot should still be able to catch normally.
-
-- **Throw Power Boost**:  
-  Applies a percentage-based correction to the calculated throw strength.  
-  Since the distance to Pokemon is inferred only from 2D visual data, throw generalization can be tricky.  
-  For distant Pokemon, applying a boost is often the easiest way to ensure successful throws.
-
-- **Preset Pokeball Position**:  
-  By default, the bot taps the Pokeball using screen-relative coordinates during encounters (since its position is usually fixed).  
-  However, if this does not align correctly, you can disable this option to allow dynamic detection of the Pokeball.  
-  *You can also enable the option to save the detected position once it's found, which improves speed in future encounters.*
-
-
-The **Parameters** section is primarily intended for testing and experimental configurations:
-
-- **Cycle Interval**:  
-  Defines the pause after each action to control the speed of iteration. A higher value slows down the bot's execution pace.
-
-- **Results per Inference**:  
-  Sets the maximum number of results evaluated per detection cycle.  
-  Increasing this can help in scenarios where you want to ignore the most common object — for example, when there are many Pokemon on-screen but you're only targeting PokeStops.
-
-- **Throw Power Boost (%)**:  
-  Specifies the percentage by which the calculated throw power is increased when *Throw Power Boost* is enabled. 
-  ❗Be careful not to raise this value too much! While it can be fun to see the PokeBall shoot off dramatically, excessively high values may result in on-screen actions that are too fast to execute properly.
-
-- **Thresholds**:  
-  Minimum confidence levels required for a detection to be considered valid.  
-  Tweaking these can help if the bot gets stuck on certain tasks or struggles with detection accuracy.
-
----
-Just if you'd like to support  
-
-[![ko-fi](https://www.ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/juancavr6)
-
-
-
-
-
-
-
-
-
-
-
-
----
+MIT, see [LICENSE](LICENSE).

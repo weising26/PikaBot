@@ -173,7 +173,7 @@ public class HomeFragment extends Fragment implements FloatingMenuService.Callba
     public void setListeners(View root) {
         kofiImage.setOnClickListener(v -> {
             Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setData(Uri.parse("https://ko-fi.com/juancavr6"));
+            intent.setData(Uri.parse("https://github.com/weising26/PikaBot"));
             startActivity(intent);
         });
         mainButton.setOnClickListener(new View.OnClickListener() {

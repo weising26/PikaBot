@@ -1,0 +1,256 @@
+package com.juancavr6.regibot.executor.extras;
+
+import android.graphics.Bitmap;
+import android.util.Log;
+
+import com.juancavr6.regibot.controller.ExtrasSettings;
+import com.juancavr6.regibot.controller.ExtrasSettings.Anchor;
+import com.juancavr6.regibot.executor.ActionLooper;
+import com.juancavr6.regibot.executor.Gestures;
+import com.juancavr6.regibot.ml.TextFinder;
+import com.juancavr6.regibot.services.ActionService;
+import com.juancavr6.regibot.utils.CrashLogger;
+import com.juancavr6.regibot.utils.ScreenColors;
+
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Opens received gifts and sends gifts, friend by friend.
+ *
+ * Seen on the phone: map → trainer avatar → FRIENDS tab → SEARCH, type "giftable" (lists only
+ * friends you can send a gift to) → first friend. A friend who sent you a gift first shows
+ * the gift card with OPEN; back leads to their profile. The profile has the friend's name at
+ * the top left and a SEND GIFT icon (coloured while you can send, grey after). SEND GIFT →
+ * "Which Gift do you want to send?" → first gift → SEND, after which the game returns to the
+ * profile by itself. A sideways swipe across the Level / Friendship area goes to the next
+ * friend (higher up it only turns the avatar). Stops when the list wraps around, the swipe
+ * no longer moves, the friend limit is hit, or there is nothing left to open or send.
+ */
+public class GiftRoutine extends Routine {
+
+    private static final int NONE = 0, DONE = 1, LIMIT = 2;
+
+    private long lastRun = 0;
+
+    public GiftRoutine(ActionService service, ActionLooper looper, Gestures g, TextFinder ocr, ExtrasSettings s) {
+        super("GiftRoutine", service, looper, g, ocr, s);
+    }
+
+    public boolean isDue() {
+        if (!s.giftsEnabled()) return false;
+        boolean canOpen = s.giftsOpen() && s.openedToday() < s.giftsOpenLimit();
+        if (!canOpen && !s.giftsSend()) return false;
+        return lastRun == 0 || System.currentTimeMillis() - lastRun >= s.giftsIntervalMs();
+    }
+
+    public void run() {
+        lastRun = System.currentTimeMillis();
+        try {
+            runSteps();
+        } catch (Abort a) {
+            Log.i(tag, "stopped: " + a.getMessage());
+        } catch (RuntimeException e) {
+            CrashLogger.logCrash(e);
+            Log.e(tag, "failed", e);
+        }
+    }
+
+    private int opened, sent;
+
+    /**
+     * Two passes, as in the user's Automate flows: open gifts from the "interactable" search,
+     * then send to the "giftable" search (a friend who already got a gift today drops out of
+     * "giftable", so their waiting gift would never be opened in a single pass).
+     */
+    private void runSteps() throws Abort {
+        toast("RegiBot: gifts");
+        opened = 0;
+        sent = 0;
+        if (s.giftsOpen() && s.openedToday() < s.giftsOpenLimit()) {
+            pass(s.giftOpenSearch(), true, false);
+        }
+        if (s.giftsSend()) {
+            pass(s.giftSearch(), false, true);
+        }
+        toast("RegiBot: opened " + opened + " gift(s), sent " + sent);
+    }
+
+    private void pass(String search, boolean canOpen, boolean canSend) throws Abort {
+        if (!openFirstFriend(search)) {
+            exitToMap();
+            return;
+        }
+        int same = 0;
+        String firstName = null, lastName = null;
+
+        for (int i = 0; i < s.giftsMaxFriends() && (canOpen || canSend); i++) {
+            TextFinder.Result r = read();
+
+            // A friend who sent a gift shows the gift card first.
+            TextFinder.Line open = r.findExact(s.words(ExtrasSettings.TEXT_OPEN));
+            if (open != null) {
+                if (canOpen) {
+                    int res = openGift(open);
+                    if (res == DONE) opened++;
+                    if (res == LIMIT || s.openedToday() >= s.giftsOpenLimit()) canOpen = false;
+                } else {
+                    g.back();
+                    pause(1500);
+                }
+                r = toProfile();
+                if (r == null) break;
+            }
+
+            String name = friendName(r);
+            if (i == 0) firstName = name;
+            else if (!name.isEmpty() && name.equals(firstName)) {
+                Log.i(tag, "back at the first friend, done");
+                break;
+            }
+            same = name.equals(lastName) ? same + 1 : 0;
+            if (same >= 2) {
+                Log.i(tag, "the swipe no longer moves, done");
+                break;
+            }
+            lastName = name;
+            Log.d(tag, "friend " + i + ": " + name);
+
+            if (canSend) {
+                int res = sendGift(r);
+                if (res == DONE) sent++;
+                if (res == LIMIT) canSend = false;
+            }
+
+            // Next friend: swipe across the Level / Friendship area.
+            g.swipeRel(0.86f, 0.577f, 0.14f, 0.577f, 300);
+            pause(2000);
+        }
+
+        exitToMap();
+    }
+
+    /** Map → avatar → FRIENDS tab → friend search → first friend in the list. */
+    private boolean openFirstFriend(String search) throws Abort {
+        tapSpot(Anchor.TRAINER_AVATAR);
+        pause(2500);
+        TextFinder.Result r = read();
+        TextFinder.Line tab = r.findContaining(s.words(ExtrasSettings.TEXT_FRIENDS));
+        if (r.findWord(s.words(ExtrasSettings.TEXT_SEARCH)) != null) {
+            // The game remembers the last tab: the profile can open straight on the friend list.
+            Log.i(tag, "already on the friend list");
+        } else if (tab != null && tab.box.centerY() <= r.height * 0.2f) {
+            g.tap(tab.box);
+        } else if (r.contains(Collections.singletonList("BUDDY"))) {
+            // The profile can open on the Buddy tab, where OCR misses the FRIENDS label;
+            // the tabs sit at the top centre (FRIENDS measured at 0.5, 0.07).
+            Log.i(tag, "FRIENDS label not read, tapping the tab by position");
+            g.tapRel(0.5f, 0.07f);
+        } else {
+            Log.w(tag, "FRIENDS tab not found: " + r);
+            return false;
+        }
+        pause(2000);
+
+        if (!search.isEmpty()) {
+            // The list of 600+ friends can take a few seconds to load.
+            android.graphics.PointF box = null;
+            for (int i = 0; i < 4 && box == null; i++) {
+                if (i > 0) pause(1200);
+                box = read().findWord(s.words(ExtrasSettings.TEXT_SEARCH));
+            }
+            if (box != null) {
+                g.tap(box.x, box.y);
+                pause(1200);
+                if (g.typeText(search)) {
+                    pause(2000);
+                } else {
+                    Log.w(tag, "could not type the search; using the whole list");
+                    g.back();
+                    pause(1000);
+                }
+            } else {
+                // No search box means this is not the friend list: stop rather than
+                // treat profile words as friend names.
+                Log.w(tag, "SEARCH not found; not on the friend list, stopping");
+                return false;
+            }
+        }
+        tapSpot(Anchor.FRIEND_FIRST);
+        pause(2500);
+        return true;
+    }
+
+    /** Friend's name: the top-left text of the profile (below the status bar). */
+    private static String friendName(TextFinder.Result r) {
+        TextFinder.Line l = r.topLineIn(0.06f, 0.12f);
+        return l == null ? "" : l.text;
+    }
+
+    private int openGift(TextFinder.Line open) throws Abort {
+        g.tap(open.box);
+        pause(1500);
+        // Tapping the top of the screen skips the gift animation (from the user's flow).
+        for (int i = 0; i < 4; i++) {
+            g.tapRel(0.5f, 0.16f);
+            pause(500);
+        }
+        pause(1000);
+        TextFinder.Result r = read();
+        if (r.contains(s.words(ExtrasSettings.TEXT_OPEN_STOP))) {
+            Log.i(tag, "game says no more gifts can be opened");
+            s.setOpenLimitReached();
+            return LIMIT;
+        }
+        s.addOpened();
+        return DONE;
+    }
+
+    /**
+     * Gets back to the friend's profile (the SEND GIFT label shows) after a gift card or an
+     * opened gift: taps a close/OK button if one shows, else presses back. Null if lost.
+     */
+    private TextFinder.Result toProfile() throws Abort {
+        List<String> dismiss = s.words(ExtrasSettings.TEXT_DISMISS);
+        for (int i = 0; i < 6; i++) {
+            TextFinder.Result r = read();
+            if (r.findExact(s.words(ExtrasSettings.TEXT_SEND_GIFT)) != null) return r;
+            TextFinder.Line d = r.findExact(dismiss);
+            if (d != null) g.tap(d.box);
+            else g.back();
+            pause(1500);
+        }
+        Log.w(tag, "could not get back to the friend's profile");
+        return null;
+    }
+
+    private int sendGift(TextFinder.Result r) throws Abort {
+        TextFinder.Line label = r.findExact(s.words(ExtrasSettings.TEXT_SEND_GIFT));
+        if (label == null) return NONE;
+        // The icon above the label is coloured while a gift can be sent, grey after.
+        float ix = label.box.centerX() / r.width;
+        float iy = label.box.centerY() / r.height - 0.041f;
+        Bitmap bmp = shot();
+        if (ScreenColors.colourfulShare(bmp, ix, iy, 0.03f) < 0.3f) return NONE;
+
+        g.tapRel(ix, iy);
+        pause(2000);
+        TextFinder.Result list = read();
+        if (list.contains(s.words(ExtrasSettings.TEXT_NO_GIFTS))) {
+            Log.i(tag, "no gifts left to send");
+            toProfile();
+            return LIMIT;
+        }
+        tapSpot(Anchor.GIFT_FIRST);
+        pause(1500);
+        TextFinder.Line send = read().findExact(s.words(ExtrasSettings.TEXT_SEND));
+        if (send == null) {
+            Log.w(tag, "SEND button not found");
+            toProfile();
+            return NONE;
+        }
+        g.tap(send.box);
+        pause(5500); // the game returns to the profile by itself
+        return toProfile() == null ? NONE : DONE;
+    }
+}
