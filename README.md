@@ -84,7 +84,7 @@ Turn each one on under **Parameters**.
 
 ### Excellent throws
 - **Parameters › Throws › Aim for Excellent throws** (on by default). The coloured circle shrinks from full to about 14% in about 2 seconds, then jumps back; it freezes when the ball is flicked.
-- PikaBot takes two screenshots of the circle, works out when it will be at about 20% (Excellent is under 25%) and flicks at its centre then. If it can't follow the circle within 5 seconds (hidden while the Pokémon attacks or moves), it throws normally. Fast catch is skipped while this is on.
+- PikaBot takes two screenshots of the circle, works out when it will be at about 20% (Excellent is 30% or smaller) and flicks at its centre then. If it can't follow the circle within 5 seconds (hidden while the Pokémon attacks or moves), it throws normally. Fast catch is skipped while this is on.
 
 ### Team GO Rocket
 - With **Spin Rocket stop** on in Priority order, PikaBot taps a Rocket-invaded PokéStop on the map and fights the grunt by itself: it moves the speech on, taps BATTLE and USE THIS PARTY, attacks, uses shields and catches the Shadow Pokémon.
