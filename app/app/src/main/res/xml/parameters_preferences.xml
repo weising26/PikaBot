@@ -188,6 +188,15 @@
             android:dependency="extra_gifts_enabled" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/extras_title_research">
+        <EditTextPreference
+            android:key="extra_research_keep"
+            android:title="@string/extras_research_keep"
+            android:summary="@string/extras_desc_research_keep"
+            android:dialogTitle="@string/displayText_enter"
+            android:defaultValue="1" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/extras_title_gym">
         <SwitchPreferenceCompat
             android:key="extra_gym_enabled"

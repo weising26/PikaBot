@@ -210,4 +210,7 @@
     <string name="extras_word_meter_charged">Palabras de la pantalla de medidor lleno</string>
     <string name="extras_word_discard_title">Primera palabra del título de la ventana de tirar</string>
     <string name="credit_footer">PikaBot · basado en RegiBot de Juancavr6 (MIT)</string>
+    <string name="extras_title_research">Investigación de hoy</string>
+    <string name="extras_research_keep">Recompensas guardadas arriba</string>
+    <string name="extras_desc_research_keep">Las primeras casillas RECLAMAR RECOMPENSA de Investigación › Hoy que nunca se reclaman (0–3)</string>
 </resources>

@@ -253,12 +253,14 @@ abstract class Routine {
      * screen swiped across to it) first. True once TODAY has been tapped.
      */
     protected boolean openResearchToday() throws Abort {
-        if ("mapScreen".equals(looper.classifyScreen(shot()))) {
-            tapSpot(ExtrasSettings.Anchor.RESEARCH);
-            pause(2500);
-        }
-        for (int i = 0; i < 3; i++) {
-            TextFinder.Result r = read();
+        for (int i = 0; i < 6; i++) {
+            Bitmap shot = shot();
+            if ("mapScreen".equals(looper.classifyScreen(shot))) {
+                tapSpot(ExtrasSettings.Anchor.RESEARCH);
+                pause(2500);
+                continue;
+            }
+            TextFinder.Result r = read(shot); // also clears "You're going too fast!" and the like
             TextFinder.Line today = r.findExact(s.words(ExtrasSettings.TEXT_TODAY));
             if (today != null && today.box.centerY() < 0.3f * r.height) {
                 g.tap(today.box);
@@ -266,18 +268,22 @@ abstract class Routine {
                 return true;
             }
             // On the GO PASS tab: tap RESEARCH in the top tab row, else swipe right-to-left.
-            TextFinder.Line research = null;
-            for (String w : s.words(ExtrasSettings.TEXT_RESEARCH_TAB)) {
-                for (TextFinder.Line l : r.lines) {
-                    if (l.box.centerY() <= 0.15f * r.height && l.text.equals(TextFinder.normalise(w))) research = l;
+            TextFinder.Line research = null, goPass = null;
+            for (TextFinder.Line l : r.lines) {
+                if (l.box.centerY() > 0.15f * r.height) continue;
+                for (String w : s.words(ExtrasSettings.TEXT_RESEARCH_TAB)) {
+                    if (l.text.equals(TextFinder.normalise(w))) research = l;
                 }
+                if (l.text.equals("GO PASS")) goPass = l;
             }
             if (research != null) {
                 Log.i(tag, "on GO Pass: tapping the RESEARCH tab");
                 g.tap(research.box);
-            } else {
-                Log.i(tag, "TODAY not seen: swiping across to Research");
+            } else if (goPass != null) {
+                Log.i(tag, "on GO Pass: swiping across to Research");
                 g.swipeRel(0.85f, 0.5f, 0.15f, 0.5f, 350);
+            } else {
+                Log.i(tag, "not on the map or Research yet; waiting");
             }
             pause(1800);
         }

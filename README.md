@@ -38,7 +38,12 @@ Turn each one on under **Parameters**.
 - **Claim and catch Today's research.**
   - It opens Research › **Today**. If the screen opens on GO Pass, it switches to the Research tab first.
   - It taps each **CLAIM REWARD** from the top and catches every Pokémon that appears (Pinap first).
+  - It leaves your saved rewards at the top alone: by default the first CLAIM REWARD is kept, and claiming starts below it. Set how many under **Parameters › Today's research**.
   - It stops when Today has nothing left to claim.
+
+### Pausing
+- **Volume Up** pauses PikaBot at any time, including while gifts, bag cleanup or gym berries hide the bar. It also stops a battle or reward catching. When PikaBot isn't running, Volume Up works as normal.
+- The ⏸ button on the bar does the same while the bar is showing.
 - **Catch reward Pokémon.** For GO Pass and other reward lists.
   - It taps **CLAIM ALL**, then **START ENCOUNTER** on each "A Pokémon has appeared!" card. It never taps **LATER**.
   - Before each throw it feeds a **Pinap Berry**, falling back to Razz, then Nanab.

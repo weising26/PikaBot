@@ -104,6 +104,26 @@ public class ActionService extends AccessibilityService {
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {}
+
+    /**
+     * Volume Up pauses PikaBot at any time, also while a task hides the floating bar
+     * (gifts, bag, gym berries): it stops a battle or reward catching and pauses the loop.
+     * Only while PikaBot is running; otherwise the key works as usual.
+     */
+    @Override
+    protected boolean onKeyEvent(android.view.KeyEvent event) {
+        if (event.getKeyCode() != android.view.KeyEvent.KEYCODE_VOLUME_UP) return false;
+        if (actionLoop == null || !actionLoop.isActive()) return false;
+        if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+            Log.i(TAG, "Volume Up: pausing");
+            actionLoop.stopBattle();
+            handleAction("pause");
+            FloatingMenuService.pausedFromOutside();
+            mainHandler.post(() -> android.widget.Toast.makeText(this,
+                    "PikaBot paused (Volume Up)", android.widget.Toast.LENGTH_SHORT).show());
+        }
+        return true;
+    }
     @Override
     public void onInterrupt() {}
 

@@ -215,13 +215,22 @@ public class RewardCatchRoutine extends Routine {
             }
             TextFinder.Line b = null;
             if (researchMode) {
-                // Topmost CLAIM REWARD first (Pokémon encounters and item bonuses).
+                // The field research slots, top to bottom, above DAILY ACTIVITIES. The first
+                // ones are rewards the player saves: skip that many, claim from the next one.
+                float limit = r.height;
+                TextFinder.Line daily = r.findContaining(s.words(ExtrasSettings.TEXT_DAILY_ACTIVITIES));
+                if (daily != null) limit = daily.box.top;
+                List<TextFinder.Line> claims = new java.util.ArrayList<>();
                 for (String w : s.words(ExtrasSettings.TEXT_CLAIM_REWARD)) {
                     for (TextFinder.Line l : r.lines) {
-                        if (!l.text.equals(TextFinder.normalise(w))) continue;
-                        if (b == null || l.box.top < b.box.top) b = l;
+                        if (l.text.equals(TextFinder.normalise(w)) && l.box.top < limit) claims.add(l);
                     }
                 }
+                claims.sort((x, y) -> Float.compare(x.box.top, y.box.top));
+                int keep = s.researchKeep();
+                boolean onToday = r.findExact(s.words(ExtrasSettings.TEXT_TODAY)) != null;
+                if (onToday && claims.size() > keep) b = claims.get(keep);
+                else if (!onToday && !claims.isEmpty()) b = claims.get(0); // e.g. a popup's own claim
                 if (b != null) {
                     emptyTodayReads = 0;
                     lastEncounter = System.currentTimeMillis();

@@ -55,6 +55,18 @@ public class FloatingMenuService extends Service implements View.OnClickListener
      * screen, where the Research TODAY tab and the profile FRIENDS tab are, so taps there would
      * hit the bar and screenshots would show it instead of the tabs.
      */
+    /** Paused by Volume Up: show the bar again with its play button. */
+    public static void pausedFromOutside() {
+        FloatingMenuService s = instance;
+        if (s == null || s.myFloatingView == null) return;
+        View v = s.myFloatingView;
+        v.post(() -> {
+            s.isRunning = false;
+            s.updateMainButton();
+            v.setVisibility(View.VISIBLE);
+        });
+    }
+
     public static void setHiddenForTask(boolean hidden) {
         FloatingMenuService s = instance;
         if (s == null || s.myFloatingView == null) return;

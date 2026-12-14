@@ -128,6 +128,9 @@
     <string name="extras_gifts_open_limit">Gifts to open per day</string>
     <string name="extras_desc_gifts_open_limit">Stop opening at this number (the game allows 20, more during some events)</string>
     <string name="extras_title_gym">Gym berries</string>
+    <string name="extras_title_research">Today\'s research</string>
+    <string name="extras_research_keep">Saved rewards to keep at the top</string>
+    <string name="extras_desc_research_keep">The first CLAIM REWARD slots on Research › Today that are never claimed (0–3); claiming starts below them</string>
     <string name="extras_gym_enabled">Feed berries in gyms</string>
     <string name="extras_desc_gym_enabled">Feed your gym defenders from Research › Today › Pokémon in Gyms, wherever the gyms are. Never uses Golden Razz Berries.</string>
     <string name="extras_desc_gym_interval">Time between two feeding rounds (at least 30 min)</string>
