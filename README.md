@@ -87,11 +87,30 @@ If your game isn't in English, change the words PikaBot looks for under **Parame
 
 ## Installing
 
-1. Allow installing from unknown sources, then install the APK.
+### With Obtainium (recommended, gets updates automatically)
+
+[Obtainium](https://github.com/ImranR98/Obtainium) installs apps straight from GitHub Releases and tells you when a new version is out.
+
+1. Install Obtainium from its [GitHub releases](https://github.com/ImranR98/Obtainium/releases) (or F-Droid) if you don't have it yet.
+2. In Obtainium, tap **Add App**.
+3. In **App Source URL**, enter `https://github.com/weising26/PikaBot` and tap **Add**.
+4. Tap **Install**. Android asks once to allow installs from Obtainium: allow it, then install.
+5. Later versions show up in Obtainium's list with an update button. Pull down on the list to check now.
+
+### From the APK
+
+Download `PikaBot-vX.Y.Z.apk` from [Releases](https://github.com/weising26/PikaBot/releases), open it on the phone and allow installing from that app (Chrome, Files and so on).
+
+### After installing
+
+1. **If an older test build or the original RegiBot is installed, uninstall it.** Releases are signed with PikaBot's own key and use the app id `com.weising26.pikabot`; two bots tapping at once get in each other's way.
 2. Turn on PikaBot under Settings › Accessibility. If the switch is greyed out, first go to Settings › Apps › PikaBot › ⋮ › **Allow restricted settings**.
-3. Open PikaBot, tap **START**, and wait for the play button on the floating menu. Start it from the **map screen**.
+3. Allow **Display over other apps** when asked.
+4. Open PikaBot, check **Priority order** and **Parameters** (bag cleanup list, saved research rewards), tap **START**, and wait for the floating menu. Start it from the **map screen**.
 
 You can turn off spinning PokéStops and catching map Pokémon under **Priority order**. The features above keep running.
+
+Updates install over the top and keep your settings, as long as they come from these releases (same signing key). A build you make yourself is signed differently and can't update a release install without uninstalling first.
 
 ## Building
 
