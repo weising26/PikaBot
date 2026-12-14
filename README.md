@@ -14,6 +14,23 @@ It works with Android's Accessibility service: it reads the screen (on-device te
 
 ---
 
+## The floating bar
+
+When you press **START** in PikaBot, this bar appears over the game:
+
+<img src="docs/images/floating-bar.png" alt="PikaBot floating bar" width="340">
+
+| Icon | Name | What it does |
+|---|---|---|
+| ⠿ (purple dots) | **Move** | Drag it to move the bar out of the way. |
+| ▶ / ⏸ (grey) | **Start / pause** | Starts or pauses PikaBot. **Volume Up** pauses too, even while the bar is hidden. |
+| ⚔ (red) | **Battle** | Opens the list of tasks you start yourself: raid, Max Battle, Team GO Rocket, reward catching, gifts, research, buddy hearts, trade, feed berries in this gym, and stop. |
+| ⚑ (green) | **Route** | Starts your saved route (set under **Parameters › Routes**). |
+| ◎ (purple) | **Mark a spot** | Pauses PikaBot and lets you tap where a button is on your screen (GO Plus icon, buddy, gift spots and so on), if a default spot misses on your phone. |
+| ✕ | **Close** | Removes the bar and stops PikaBot. |
+
+The bar hides itself while a task needs the whole screen (gifts, gym berries, bag cleanup, trades) and comes back when it's done. Change its size under **Parameters › Floating bar › Bar size (%)**.
+
 ## Features
 
 ### Runs on its own, from the map
@@ -33,6 +50,19 @@ Turn each one on under **Parameters**.
 - **Popups.** It answers "You're going too fast!" with **I'M A PASSENGER**, skips the sleep summary, and cancels "Do you want to exit Pokémon GO?".
 
 ### On demand, from the red battle button
+- **Catch reward Pokémon.** For GO Pass and other reward lists.
+  - It taps **CLAIM ALL**, then **START ENCOUNTER** on each "A Pokémon has appeared!" card. It never taps **LATER**.
+  - Before each throw it feeds a **Pinap Berry**, falling back to Razz, then Nanab.
+  - It taps through the XP screen, and stops after the last Pokémon.
+- **Max Battle.**
+  - Slots 1–2 are your defenders and slot 3 your attacker.
+  - It taps to charge the Max Meter. On *Meter charged!* it switches to the attacker and uses the middle Max Move, then switches back.
+  - It dodges when **ATTACK INCOMING** shows.
+- **Raid.**
+  - Taps fast and charged attacks.
+  - In the lobby and on the team and Mega Evolve screens it waits for you.
+  - After a win it closes the XP screen with the **X** (never **USE A LUCKY EGG**), then goes to the summary and the bonus catch.
+- **Team GO Rocket battle.** Battle, party, attacks, charged-move bubbles, shields, then the Shadow Pokémon catch.
 - **Open and send gifts now.** Runs the gift routine once, even when automatic gifts are switched off.
   - Turn off **Send and open gifts automatically** under Parameters to use gifts only this way.
 - **Claim and catch Today's research.**
@@ -77,19 +107,6 @@ Turn each one on under **Parameters**.
 ### Pausing
 - **Volume Up** pauses PikaBot at any time, including while gifts, bag cleanup or gym berries hide the bar. It also stops a battle or reward catching. When PikaBot isn't running, Volume Up works as normal.
 - The ⏸ button on the bar does the same while the bar is showing.
-- **Catch reward Pokémon.** For GO Pass and other reward lists.
-  - It taps **CLAIM ALL**, then **START ENCOUNTER** on each "A Pokémon has appeared!" card. It never taps **LATER**.
-  - Before each throw it feeds a **Pinap Berry**, falling back to Razz, then Nanab.
-  - It taps through the XP screen, and stops after the last Pokémon.
-- **Max Battle.**
-  - Slots 1–2 are your defenders and slot 3 your attacker.
-  - It taps to charge the Max Meter. On *Meter charged!* it switches to the attacker and uses the middle Max Move, then switches back.
-  - It dodges when **ATTACK INCOMING** shows.
-- **Raid.**
-  - Taps fast and charged attacks.
-  - In the lobby and on the team and Mega Evolve screens it waits for you.
-  - After a win it closes the XP screen with the **X** (never **USE A LUCKY EGG**), then goes to the summary and the bonus catch.
-- **Team GO Rocket battle.** Battle, party, attacks, charged-move bubbles, shields, then the Shadow Pokémon catch.
 
 If your game isn't in English, change the words PikaBot looks for under **Parameters › Words on screen**. The default screen spots were measured on a 1280×2772 phone; on other phones, mark them with the target button on the floating menu.
 
