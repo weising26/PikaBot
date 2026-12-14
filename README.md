@@ -46,8 +46,9 @@ Turn each one on under **Parameters**.
 - You can also start a fight you've opened yourself from the red battle button › **Team GO Rocket battle on screen**.
 
 ### Main screen
-- **Automatic tasks** lists everything PikaBot can do in the background (gifts, gym berries, bag cleanup, GO Plus reconnect), each with its own switch, so you can see at a glance what is on. These are the same switches as under Parameters.
-- A note at the top of that card reminds you that **Volume Up** stops everything.
+- **Priority order and automatic tasks** lists everything PikaBot does on its own: the map actions (Spin Pokestop, Spin Rocket stop, Catch Pokémon) and the background tasks (Reconnect GO Plus, Send and open gifts, Bag cleanup, Feed berries in gyms). Each has a switch and up/down arrows.
+- Background tasks run first on the map, in the order shown, then the map actions. Their switches are the same as under Parameters.
+- A note at the top reminds you that **Volume Up** stops everything.
 
 ### Pausing
 - **Volume Up** pauses PikaBot at any time, including while gifts, bag cleanup or gym berries hide the bar. It also stops a battle or reward catching. When PikaBot isn't running, Volume Up works as normal.

@@ -1,5 +1,9 @@
 package com.juancavr6.regibot.executor.extras;
 
+import java.util.List;
+
+import com.juancavr6.regibot.controller.SettingsValuesProvider;
+
 import android.graphics.Bitmap;
 
 import com.juancavr6.regibot.controller.ExtrasSettings;
@@ -21,7 +25,21 @@ public class ExtrasManager {
     private final RewardCatchRoutine rewards;
     private final TextFinder ocr;
 
+    private final ActionService service;
+    private List<com.juancavr6.regibot.ui.UIActionElement> order;
+    private long orderRead;
+
+    /** The priority list, re-read every 10 s so changes on the main screen apply while running. */
+    private List<com.juancavr6.regibot.ui.UIActionElement> order() {
+        if (order == null || System.currentTimeMillis() - orderRead > 10_000) {
+            order = SettingsValuesProvider.getInstance(service).getUiPriorityList();
+            orderRead = System.currentTimeMillis();
+        }
+        return order;
+    }
+
     public ExtrasManager(ActionService service, ActionLooper looper) {
+        this.service = service;
         settings = new ExtrasSettings(service);
         Gestures g = new Gestures(service);
         ocr = new TextFinder();
@@ -39,18 +57,33 @@ public class ExtrasManager {
      */
     public boolean onMapScreen(Bitmap mapShot) {
         if (rewards.onMap()) return true; // reward catching: no map tasks meanwhile
-        if (goPlus.check(mapShot)) return true;
-        if (gifts.isDue()) {
-            withBarHidden(gifts::run);
-            return true;
-        }
-        if (bag.isDue()) {
-            withBarHidden(bag::run);
-            return true;
-        }
-        if (gym.isDue()) {
-            withBarHidden(gym::run);
-            return true;
+        // In the order set in Priority order on the main screen.
+        for (com.juancavr6.regibot.ui.UIActionElement e : order()) {
+            switch (e.getId()) {
+                case SettingsValuesProvider.EXTRA_GOPLUS:
+                    if (goPlus.check(mapShot)) return true;
+                    break;
+                case SettingsValuesProvider.EXTRA_GIFTS:
+                    if (gifts.isDue()) {
+                        withBarHidden(gifts::run);
+                        return true;
+                    }
+                    break;
+                case SettingsValuesProvider.EXTRA_BAG:
+                    if (bag.isDue()) {
+                        withBarHidden(bag::run);
+                        return true;
+                    }
+                    break;
+                case SettingsValuesProvider.EXTRA_GYM:
+                    if (gym.isDue()) {
+                        withBarHidden(gym::run);
+                        return true;
+                    }
+                    break;
+                default:
+                    break;
+            }
         }
         return false;
     }

@@ -61,44 +61,14 @@ public class HomeFragment extends Fragment implements FloatingMenuService.Callba
     private SwitchCompat switch_fastCatch,switch_fixed, switch_throwBoost,switch_saveCoords;
     private MaterialCardView kofiImage;
 
-    /** Background tasks shown on the main screen; the same switches as under Parameters. */
-    private android.widget.LinearLayout autoTaskList;
-    private static final String[][] AUTO_TASKS = {
-            {com.juancavr6.regibot.controller.ExtrasSettings.GIFTS_ENABLED, "home_auto_gifts", "home_auto_gifts_desc"},
-            {com.juancavr6.regibot.controller.ExtrasSettings.GYM_ENABLED, "home_auto_gym", "home_auto_gym_desc"},
-            {com.juancavr6.regibot.controller.ExtrasSettings.BAG_ENABLED, "home_auto_bag", "home_auto_bag_desc"},
-            {com.juancavr6.regibot.controller.ExtrasSettings.GOPLUS_ENABLED, "home_auto_goplus", "home_auto_goplus_desc"},
-    };
-
     @Override
     public void onResume() {
         super.onResume();
-        bindAutoTasks(); // pick up changes made under Parameters
-    }
-
-    private void bindAutoTasks() {
-        if (autoTaskList == null || getContext() == null) return;
-        Context c = getContext();
-        android.content.SharedPreferences prefs =
-                androidx.preference.PreferenceManager.getDefaultSharedPreferences(c);
-        autoTaskList.removeAllViews();
-        float dp = c.getResources().getDisplayMetrics().density;
-        for (String[] t : AUTO_TASKS) {
-            String key = t[0];
-            SwitchCompat sw = new SwitchCompat(c);
-            sw.setText(getString(c.getResources().getIdentifier(t[1], "string", c.getPackageName())));
-            sw.setTextSize(15);
-            sw.setTextOn(null);
-            sw.setPadding(0, (int) (8 * dp), 0, 0);
-            sw.setChecked(prefs.getBoolean(key, false));
-            sw.setOnCheckedChangeListener((b, on) -> prefs.edit().putBoolean(key, on).apply());
-            autoTaskList.addView(sw, new android.widget.LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            TextView d = new TextView(c);
-            d.setText(getString(c.getResources().getIdentifier(t[2], "string", c.getPackageName())));
-            d.setTextSize(12);
-            d.setAlpha(0.7f);
-            autoTaskList.addView(d);
+        // Pick up background task switches changed under Parameters.
+        if (adapter_priority != null && context != null) {
+            com.juancavr6.regibot.controller.SettingsValuesProvider.getInstance(context)
+                    .syncExtras(controller.getUIPriorityList());
+            adapter_priority.notifyDataSetChanged();
         }
     }
 
@@ -118,8 +88,6 @@ public class HomeFragment extends Fragment implements FloatingMenuService.Callba
         initViews(root);
         setListeners(root);
         loadViews();
-        autoTaskList = root.findViewById(R.id.autoTaskList);
-        bindAutoTasks();
 
         return root;
     }

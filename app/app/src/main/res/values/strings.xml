@@ -4,7 +4,7 @@
 
     <string name="displayText_loading">Loading</string>
     <string name="displayText_ready">All set! Press play</string>
-    <string name="displayText_priority">Priority order</string>
+    <string name="displayText_priority">Priority order and automatic tasks</string>
     <string name="displayText_settings">Settings</string>
     <string name="displayText_home">Home</string>
     <string name="displayText_params">Parameters</string>
@@ -246,5 +246,5 @@
     <string name="home_auto_bag_desc">Discards only the items ticked under Parameters › Bag cleanup</string>
     <string name="home_auto_goplus">Reconnect GO Plus</string>
     <string name="home_auto_goplus_desc">Taps the GO Plus icon when it shows as disconnected</string>
-    <string name="home_auto_hint">These run while PikaBot is started and the map is showing. Timing and limits are under Parameters. Battles, reward Pokémon, \"gifts now\" and Today\'s research run only when you pick them from the red battle button.</string>
+    <string name="home_auto_hint">Switch on what PikaBot should do; the arrows set the order. Background tasks (GO Plus, gifts, bag, gym berries) run first on the map, in this order; then the map actions. Battles, reward Pokémon, \"gifts now\" and Today\'s research run only from the red battle button.</string>
 </resources>

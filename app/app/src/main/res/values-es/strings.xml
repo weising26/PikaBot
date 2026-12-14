@@ -2,7 +2,7 @@
 <resources>
     <string name="displayText_loading">Preparando</string>
     <string name="displayText_ready">¡Todo listo! Pulsa play</string>
-    <string name="displayText_priority">Orden de prioridad</string>
+    <string name="displayText_priority">Orden de prioridad y tareas automáticas</string>
     <string name="displayText_settings">Opciones</string>
     <string name="displayText_home">Inicio</string>
     <string name="displayText_params">Parámetros</string>
@@ -223,5 +223,5 @@
     <string name="home_auto_bag_desc">Solo descarta los objetos marcados en Parámetros</string>
     <string name="home_auto_goplus">Reconectar GO Plus</string>
     <string name="home_auto_goplus_desc">Toca el icono de GO Plus cuando aparece desconectado</string>
-    <string name="home_auto_hint">Se ejecutan con PikaBot iniciado y el mapa visible. Combates, recompensas y la investigación de hoy solo se inician desde el botón rojo.</string>
+    <string name="home_auto_hint">Activa lo que PikaBot debe hacer; las flechas fijan el orden. Las tareas de fondo se hacen primero en el mapa, en este orden. Combates, recompensas e investigación solo desde el botón rojo.</string>
 </resources>

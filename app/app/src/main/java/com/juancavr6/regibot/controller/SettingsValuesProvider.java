@@ -55,6 +55,15 @@ public class SettingsValuesProvider {
                 R.string.actionElement_pokemon,true));
         UI_PRIORITY_LIST.add(new UIActionElement("actionElement_rocket","vector_rocketstop",
                 R.string.actionElement_rocket,false));
+        // PikaBot's background tasks; their switches are the same as under Parameters.
+        UI_PRIORITY_LIST.add(new UIActionElement(EXTRA_GOPLUS,"vector_task_goplus",
+                R.string.home_auto_goplus,false));
+        UI_PRIORITY_LIST.add(new UIActionElement(EXTRA_GIFTS,"vector_task_gifts",
+                R.string.home_auto_gifts,false));
+        UI_PRIORITY_LIST.add(new UIActionElement(EXTRA_BAG,"vector_task_bag",
+                R.string.home_auto_bag,false));
+        UI_PRIORITY_LIST.add(new UIActionElement(EXTRA_GYM,"vector_task_gym",
+                R.string.home_auto_gym,false));
 
         this.context = context;
     }
@@ -90,15 +99,59 @@ public class SettingsValuesProvider {
 
     }
 
+    public static final String EXTRA_GOPLUS = "actionElement_goplus", EXTRA_GIFTS = "actionElement_gifts",
+            EXTRA_BAG = "actionElement_bag", EXTRA_GYM = "actionElement_gym";
+
+    /** The Parameters switch behind a background task in the list, or null for a map action. */
+    public static String extraKey(String id) {
+        switch (id) {
+            case EXTRA_GOPLUS: return com.juancavr6.regibot.controller.ExtrasSettings.GOPLUS_ENABLED;
+            case EXTRA_GIFTS: return com.juancavr6.regibot.controller.ExtrasSettings.GIFTS_ENABLED;
+            case EXTRA_BAG: return com.juancavr6.regibot.controller.ExtrasSettings.BAG_ENABLED;
+            case EXTRA_GYM: return com.juancavr6.regibot.controller.ExtrasSettings.GYM_ENABLED;
+            default: return null;
+        }
+    }
+
     public List<UIActionElement> getUiPriorityList(){
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
 
         Gson gson = new Gson();
         String json = sharedPreferences.getString(context.getString(R.string.preferences_key_priority_list), "");
         Type type = new TypeToken<List<UIActionElement>>() {}.getType();
-        List<UIActionElement> list = gson.fromJson(json, type);
+        List<UIActionElement> list = json.isEmpty() ? null : gson.fromJson(json, type);
 
-        return json.isEmpty() ? UI_PRIORITY_LIST : list;
+        List<UIActionElement> out = new java.util.ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        if (list != null) {
+            for (UIActionElement e : list) {
+                UIActionElement def = defaultFor(e.getId());
+                if (def == null || !seen.add(e.getId())) continue;
+                // Names and icons from this build (stored resource ids change between builds).
+                out.add(new UIActionElement(e.getId(), def.getIconDrawableName(), def.getNameSource(), e.isEnabled()));
+            }
+        }
+        for (UIActionElement def : UI_PRIORITY_LIST) {
+            if (seen.add(def.getId())) {
+                out.add(new UIActionElement(def.getId(), def.getIconDrawableName(), def.getNameSource(), def.isEnabled()));
+            }
+        }
+        syncExtras(out);
+        return out;
+    }
+
+    private UIActionElement defaultFor(String id) {
+        for (UIActionElement e : UI_PRIORITY_LIST) if (e.getId().equals(id)) return e;
+        return null;
+    }
+
+    /** Background task switches follow the Parameters switches (changed there or here). */
+    public void syncExtras(List<UIActionElement> list) {
+        SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(context);
+        for (UIActionElement e : list) {
+            String key = extraKey(e.getId());
+            if (key != null) e.setEnabled(p.getBoolean(key, false));
+        }
     }
 
     public void setUiPriorityList(List<UIActionElement> list){
@@ -109,6 +162,10 @@ public class SettingsValuesProvider {
 
         SharedPreferences.Editor editor = sharedPreferences.edit();
         editor.putString(context.getString(R.string.preferences_key_priority_list), json);
+        for (UIActionElement e : list) {
+            String key = extraKey(e.getId());
+            if (key != null) editor.putBoolean(key, e.isEnabled());
+        }
         editor.apply();
 
     }
