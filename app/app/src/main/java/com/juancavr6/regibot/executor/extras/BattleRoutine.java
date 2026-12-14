@@ -42,6 +42,8 @@ public class BattleRoutine extends Routine {
     public static final int RAID = 1, MAX_BATTLE = 2, ROCKET = 3;
     /** Not a battle: catch reward encounters with berries (see RewardCatchRoutine). */
     public static final int REWARDS = 4;
+    /** Not a battle: open and send gifts now (see GiftRoutine), even when automatic gifts are off. */
+    public static final int GIFTS = 5;
 
     /** Meter share at which to tap in small bursts (the label then says "ALMOST FULL!"). */
     private static final float METER_SLOW = 0.95f;

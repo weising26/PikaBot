@@ -152,13 +152,7 @@ public class GymBerryRoutine extends Routine {
     /** Opens Research › TODAY if on the map, then scrolls to the "Pokémon in Gyms" card. */
     private TextFinder.Result openGymsCard() throws Abort {
         if ("mapScreen".equals(looper.classifyScreen(shot()))) {
-            tapSpot(Anchor.RESEARCH);
-            pause(2500);
-            TextFinder.Line tab = read().findExact(s.words(ExtrasSettings.TEXT_TODAY));
-            if (tab != null) {
-                g.tap(tab.box);
-                pause(1500);
-            }
+            if (!openResearchToday()) return null;
         }
         for (int i = 0; i < 5; i++) {
             todayShot = shot();

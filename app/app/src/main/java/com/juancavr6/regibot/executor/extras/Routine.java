@@ -246,4 +246,42 @@ abstract class Routine {
         Log.i(tag, best.text + " selected (" + listed + ")");
         return listed;
     }
+
+    /**
+     * From the map: opens Research (binoculars) and its TODAY tab. The screen remembers the last
+     * top tab, so it can open on GO PASS: then the RESEARCH tab at the top is tapped (or the
+     * screen swiped across to it) first. True once TODAY has been tapped.
+     */
+    protected boolean openResearchToday() throws Abort {
+        if ("mapScreen".equals(looper.classifyScreen(shot()))) {
+            tapSpot(ExtrasSettings.Anchor.RESEARCH);
+            pause(2500);
+        }
+        for (int i = 0; i < 3; i++) {
+            TextFinder.Result r = read();
+            TextFinder.Line today = r.findExact(s.words(ExtrasSettings.TEXT_TODAY));
+            if (today != null && today.box.centerY() < 0.3f * r.height) {
+                g.tap(today.box);
+                pause(1500);
+                return true;
+            }
+            // On the GO PASS tab: tap RESEARCH in the top tab row, else swipe right-to-left.
+            TextFinder.Line research = null;
+            for (String w : s.words(ExtrasSettings.TEXT_RESEARCH_TAB)) {
+                for (TextFinder.Line l : r.lines) {
+                    if (l.box.centerY() <= 0.15f * r.height && l.text.equals(TextFinder.normalise(w))) research = l;
+                }
+            }
+            if (research != null) {
+                Log.i(tag, "on GO Pass: tapping the RESEARCH tab");
+                g.tap(research.box);
+            } else {
+                Log.i(tag, "TODAY not seen: swiping across to Research");
+                g.swipeRel(0.85f, 0.5f, 0.15f, 0.5f, 350);
+            }
+            pause(1800);
+        }
+        Log.w(tag, "Research › TODAY not found");
+        return false;
+    }
 }

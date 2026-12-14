@@ -115,7 +115,7 @@
     <string name="picker_reset_done">Spot back to default</string>
     <string name="extras_title_gifts">Gifts</string>
     <string name="extras_desc_spots">Mark the screen spots first with the target button on the floating menu. The extra tasks run from the map screen, between catches and spins.</string>
-    <string name="extras_gifts_enabled">Send and open gifts</string>
+    <string name="extras_gifts_enabled">Send and open gifts automatically (or run them from the battle button)</string>
     <string name="extras_desc_gifts_enabled">Goes through your friends\' profiles from time to time</string>
     <string name="extras_gifts_open">Open gifts</string>
     <string name="extras_desc_gifts_open">Open the gifts friends sent you</string>
@@ -171,6 +171,7 @@
     <string name="battle_max">Max Battle on screen</string>
     <string name="battle_rocket">Team GO Rocket battle on screen</string>
     <string name="battle_rewards">Catch reward Pokémon (claim all, Pinap first)</string>
+    <string name="battle_gifts">Open and send gifts now</string>
     <string name="battle_stop">Stop battle / reward catching</string>
     <string name="extras_word_claim_all">Claim all rewards</string>
     <string name="extras_word_start_encounter">Start a reward encounter</string>

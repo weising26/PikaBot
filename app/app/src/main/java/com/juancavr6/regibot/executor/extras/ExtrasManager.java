@@ -72,6 +72,10 @@ public class ExtrasManager {
 
     /** Fights the raid / Max Battle on screen until the catch screen. See {@link BattleRoutine}. */
     public void runBattle(int mode) {
+        if (mode == BattleRoutine.GIFTS) {
+            withBarHidden(gifts::run);
+            return;
+        }
         if (mode == BattleRoutine.REWARDS) {
             withBarHidden(rewards::start);
             return;

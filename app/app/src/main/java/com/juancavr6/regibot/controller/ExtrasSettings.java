@@ -143,6 +143,7 @@ public class ExtrasSettings {
     public static final String TEXT_LOBBY = "extra_text_lobby";
     public static final String TEXT_SEARCH = "extra_text_search";
     public static final String TEXT_TODAY = "extra_text_today";
+    public static final String TEXT_RESEARCH_TAB = "extra_text_research_tab";
     public static final String TEXT_GYMS = "extra_text_gyms";
     public static final String TEXT_CONNECTING = "extra_text_connecting";
 
@@ -274,6 +275,7 @@ public class ExtrasSettings {
             case TEXT_LOBBY: def = "READY,BATTLE PARTY,MEGA EVOLVE,IN LOBBY,PRIVATE GROUP,JOIN THE RAID BATTLE,SELECT YOUR POKEMON"; break;
             case TEXT_SEARCH: def = "SEARCH"; break;
             case TEXT_TODAY: def = "TODAY"; break;
+            case TEXT_RESEARCH_TAB: def = "RESEARCH"; break;
             case TEXT_GYMS: def = "POKEMON IN GYMS"; break;
             case TEXT_CONNECTING: def = "CONNECTING"; break;
             case TEXT_BATTLE: def = "BATTLE,USE THIS PARTY"; break;
