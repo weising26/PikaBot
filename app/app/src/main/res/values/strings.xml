@@ -257,4 +257,77 @@
     <string name="extras_buddy_berry">Treat berry</string>
     <string name="extras_desc_buddy_berry">Name as in the berry list; Golden Razz and Silver Pinap are never used</string>
     <string name="battle_buddy">Buddy hearts now (treat, play, snapshot)</string>
+
+    <!-- Workout tab (from Activity Logger) -->
+    <string name="privacy_title">Privacy</string>
+
+    <string name="section_status">Health Connect</string>
+    <string name="section_log">Log an activity</string>
+    <string name="section_presets">Presets</string>
+    <string name="section_history">Logged in the last 30 days</string>
+
+    <string name="connect">Grant access</string>
+    <string name="open_store">Install or update Health Connect</string>
+    <string name="status_ready">Connected. Activities are saved as manual entries.</string>
+    <string name="status_need_permission">Allow access so the app can save your walks and runs.</string>
+    <string name="status_unavailable">Health Connect is not available on this device.</string>
+    <string name="status_update_needed">Health Connect needs to be installed or updated.</string>
+
+    <string name="walk">Walk</string>
+    <string name="run">Run</string>
+    <string name="treadmill_walk">Treadmill walk</string>
+    <string name="treadmill_run">Treadmill run</string>
+    <string name="distance_hint">Distance (km)</string>
+    <string name="minutes_hint">Duration (minutes, optional)</string>
+    <string name="minutes_helper">Leave empty to work it out from the speed or the intervals, or else from a typical pace (5 km/h walking, 10 km/h running).</string>
+    <string name="speed_hint">Average speed (km/h, optional)</string>
+    <string name="speed_helper">From the treadmill display. Fills in the distance or the time if you leave one empty.</string>
+    <string name="section_intervals">Intervals (optional)</string>
+    <string name="intervals_helper">Add each part of your workout in order, with the speed set on the treadmill. Leave the time and distance above empty to add them up from the intervals.</string>
+    <string name="interval_minutes_hint">Minutes</string>
+    <string name="interval_speed_hint">Speed (km/h)</string>
+    <string name="add_interval">Add</string>
+    <string name="remove">Remove</string>
+    <string name="no_intervals">No intervals: saved as one steady session.</string>
+    <string name="interval_row">%1$d. %2$d min at %3$s km/h · %4$s km</string>
+    <string name="intervals_count">%1$d intervals</string>
+    <string name="calories_hint">Calories (kcal, optional)</string>
+    <string name="calories_helper">As shown on the treadmill display.</string>
+    <string name="finished_now">Finished: just now</string>
+    <string name="finished_at">Finished: %1$s</string>
+    <string name="change_time">Change</string>
+    <string name="use_now">Now</string>
+    <string name="save">Save to Health Connect</string>
+    <string name="save_preset">Save as preset</string>
+
+    <string name="no_presets">No presets yet. Fill in the form and tap “Save as preset”.</string>
+    <string name="no_history">Nothing logged yet.</string>
+    <string name="log">Log</string>
+    <string name="delete">Delete</string>
+
+    <string name="section_home_assistant">Home Assistant (optional)</string>
+    <string name="cmd_channel">Presets logged from Home Assistant</string>
+    <string name="cmd_logged_title">Home Assistant logged preset #%1$d</string>
+    <string name="cmd_failed_title">Home Assistant couldn\'t log a preset</string>
+    <string name="cmd_wrong_key">The key didn\'t match. Copy this phone\'s key from Activity Logger into the Home Assistant integration again.</string>
+    <string name="cmd_no_preset">There\'s no preset #%1$s on this phone. It has %2$d.</string>
+    <string name="cmd_no_access">Activity Logger doesn\'t have Health Connect access. Open the app and tap Grant access.</string>
+
+    <string name="saved">Saved to Health Connect</string>
+    <string name="deleted">Deleted</string>
+    <string name="error_distance">Enter a distance between 0.1 and 50 km (or the time and average speed, or intervals).</string>
+    <string name="error_speed_range">Enter a speed between 0.5 and 30 km/h.</string>
+    <string name="error_speed_mismatch">The average speed doesn\'t match the distance and time (%1$s km/h). Check all three, or leave one empty.</string>
+    <string name="error_interval">Enter the interval\'s minutes (1–600) and speed (0.5–30 km/h).</string>
+    <string name="error_too_many_intervals">You can add up to 30 intervals.</string>
+    <string name="error_minutes_mismatch">The duration doesn\'t match the intervals (%1$d min in total). Leave it empty or fix it.</string>
+    <string name="error_distance_mismatch">The distance is far from what the intervals add up to (%1$s km). Check them, or leave the distance empty.</string>
+    <string name="error_minutes">Enter a duration between 1 and 600 minutes.</string>
+    <string name="error_speed">That pace is faster than 30 km/h. Check the distance and time.</string>
+    <string name="error_calories">Enter calories between 1 and 3000, or leave the field empty.</string>
+    <string name="error_future">The finish time can\'t be in the future.</string>
+    <string name="error_generic">Something went wrong: %1$s</string>
+
+    <string name="privacy_text">Activity Logger saves walks, runs and treadmill sessions that you type in to Health Connect on this phone.\n\nIt asks to read and write exercise sessions, distance, speed and active calories so it can save new entries and list the ones it created. Every entry is marked as a manual entry.\n\nHome Assistant can ask the app to log one of your presets, through the Home Assistant app on this phone and only with this phone\'s key. Nothing is sent from this app to Home Assistant or anywhere else.\n\nThe app has no account, sends no data to any server, shows no ads and has no analytics. You can remove its data at any time from the app or from Health Connect.</string>
+    <string name="displayText_workout">Workout</string>
 </resources>

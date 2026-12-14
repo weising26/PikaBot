@@ -234,4 +234,5 @@
     <string name="extras_buddy_berry">Baya para el compañero</string>
     <string name="extras_desc_buddy_berry">Nunca se usan Frambu Dorada ni Pinia Plateada</string>
     <string name="battle_buddy">Corazones del compañero ahora</string>
+    <string name="displayText_workout">Ejercicio</string>
 </resources>

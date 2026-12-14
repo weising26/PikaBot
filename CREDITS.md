@@ -16,3 +16,5 @@ RegiBot's original copyright and permission notice are kept in [LICENSE](LICENSE
 ## PikaBot, by weising26
 
 Added in PikaBot: gifts, gym berries, bag cleanup, GO Plus+ reconnect, popups, Max Battle, raid and Team GO Rocket battles, reward catching, the words-on-screen and screen-spot settings, the PikaBot name, theme and logo.
+
+- The **Workout** tab comes from Activity Logger (github.com/weising26/activity-logger), by the same author as PikaBot.

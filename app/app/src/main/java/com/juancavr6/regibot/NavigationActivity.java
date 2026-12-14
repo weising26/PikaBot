@@ -35,6 +35,8 @@ public class NavigationActivity extends AppCompatActivity {
                     replaceFragment(new HomeFragment());
                 } else if (id == R.id.item_params) {
                     replaceFragment(new ParamsFragment());
+                } else if (id == R.id.item_workout) {
+                    replaceFragment(new com.juancavr6.regibot.workout.WorkoutFragment());
                 } else if (id == R.id.item_more) {
                     replaceFragment(new MoreFragment());
                 }

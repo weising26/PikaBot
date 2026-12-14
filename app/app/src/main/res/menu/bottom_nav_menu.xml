@@ -8,6 +8,9 @@
     <item android:title="@string/displayText_params"
         android:icon="@drawable/vector_params"
         android:id="@+id/item_params"/>
+    <item android:title="@string/displayText_workout"
+        android:icon="@drawable/vector_workout"
+        android:id="@+id/item_workout"/>
     <item android:title="@string/displayText_more"
         android:icon="@drawable/vector_more"
         android:id="@+id/item_more"/>

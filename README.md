@@ -50,6 +50,10 @@ Turn each one on under **Parameters**.
 - For each heart not earned yet it gives a treat (QUICK TREAT, your chosen berry, Nanab by default, up to 3; never Golden Razz or Silver Pinap), plays (rubs the buddy) and takes a snapshot.
 - Settings are under **Parameters › Buddy hearts**. If your buddy icon sits elsewhere, mark the **Buddy** spot.
 
+### Workout tab
+- From Activity Logger: log a walk, run or treadmill session you actually did into **Health Connect** (distance, time, average speed, calories, treadmill intervals), save presets, and see or delete what you logged in the last 30 days.
+- Every record is marked as a manual entry, and finish times in the future are refused. It never logs anything on its own.
+
 ### Main screen
 - **Priority order and automatic tasks** lists everything PikaBot does on its own: the map actions (Spin Pokestop, Spin Rocket stop, Catch Pokémon) and the background tasks (Reconnect GO Plus, Send and open gifts, Bag cleanup, Feed berries in gyms). Each has a switch and up/down arrows.
 - Background tasks run first on the map, in the order shown, then the map actions. Their switches are the same as under Parameters.
