@@ -52,7 +52,7 @@ public class TradeRoutine extends Routine {
         String last = "";
         long since = System.currentTimeMillis();
         boolean picked = false;
-        int listReads = 0;
+        int listReads = 0, serverErrors = 0;
         while (done < want) {
             if (System.currentTimeMillis() - since > STUCK_MS) {
                 toast(last.equals("waiting")
@@ -68,6 +68,23 @@ public class TradeRoutine extends Routine {
                     || shows(r, "NO LONGER AVAILABLE")) {
                 toast("PikaBot: the other trainer stopped trading; " + done + " trade(s) done");
                 return;
+            }
+            if (shows(r, "TEMPORARILY UNAVAILABLE") || shows(r, "ERROR FETCHING TRADE")) {
+                // The game's trade server hiccuped ("Trading service temporarily unavailable").
+                // Tap OK and start the trade again from the friend's profile, a few times.
+                if (++serverErrors > 5) {
+                    toast("PikaBot: the trading service keeps failing; stopped after " + done + " trade(s)");
+                    Log.w(tag, "trading service unavailable " + serverErrors + " times");
+                    return;
+                }
+                Log.i(tag, "trading service unavailable (" + serverErrors + "); tapping OK and retrying");
+                l = r.findExact(Collections.singletonList("OK"));
+                if (l != null) g.tap(l.box); else g.back();
+                picked = false;
+                since = System.currentTimeMillis();
+                last = "server error";
+                pause(4000);
+                continue;
             }
             if (shows(r, "ARE YOU SURE YOU WANT TO TRADE")) {
                 step = "special";
