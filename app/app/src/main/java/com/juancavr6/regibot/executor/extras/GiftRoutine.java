@@ -34,7 +34,21 @@ import java.util.List;
  */
 public class GiftRoutine extends Routine {
 
-    private static final int NONE = 0, DONE = 1, LIMIT = 2;
+    private static final int NONE = 0, DONE = 1, LIMIT = 2, MEDAL = 3;
+
+    /**
+     * Set when an opened gift gave a medal ("Congratulations! You earned a medal!", a Vivillon
+     * pattern from a new region): its OK leads straight to a catch, so the run stops there and
+     * ExtrasManager catches it with a Pinap, then starts the gift run again.
+     */
+    private boolean medal;
+
+    /** True once after a run that stopped for a medal catch. */
+    public boolean takeMedal() {
+        boolean m = medal;
+        medal = false;
+        return m;
+    }
 
     private long lastRun = 0;
 
@@ -74,6 +88,7 @@ public class GiftRoutine extends Routine {
         opened = 0;
         sent = 0;
         sortedByGift = false;
+        medal = false;
         if (!s.giftsOpen()) {
             Log.i(tag, "opening gifts is switched off in Parameters");
         } else if (s.openedToday() >= s.giftsOpenLimit()) {
@@ -82,6 +97,10 @@ public class GiftRoutine extends Routine {
             Log.i(tag, "not opening: the bag was full, trying again in " + (s.openPausedFor() / 60000 + 1) + " min");
         } else {
             pass(s.giftOpenSearch(), true, false);
+        }
+        if (medal) {
+            toast("PikaBot: medal earned, catching it (opened " + opened + " so far)");
+            return;
         }
         if (s.giftsSend()) {
             pass(s.giftSearch(), false, true);
@@ -114,6 +133,11 @@ public class GiftRoutine extends Routine {
             if (open != null) {
                 if (canOpen) {
                     int res = openGift(open, r.height);
+                    if (res == MEDAL) {
+                        opened++;
+                        medal = true;
+                        return; // the catch screen is next: leave it to the catcher
+                    }
                     if (res == DONE) opened++;
                     if (res == LIMIT || s.openedToday() >= s.giftsOpenLimit()) canOpen = false;
                 } else {
@@ -427,6 +451,15 @@ public class GiftRoutine extends Routine {
         }
         pause(1000);
         TextFinder.Result r = read();
+        if (r.contains(java.util.Arrays.asList("EARNED A MEDAL", "YOU EARNED A MEDAL"))) {
+            TextFinder.Line ok = r.findExact(Collections.singletonList("OK"));
+            Log.i(tag, "medal earned from the gift: OK, then the catch");
+            if (ok != null) g.tap(ok.box);
+            else g.tapAt(0.5f, 0.837f); // OK on the F7
+            pause(2500);
+            s.addOpened();
+            return MEDAL;
+        }
         if (r.contains(java.util.Arrays.asList("BAG IS FULL", "ITEM BAG IS FULL", "BAG FULL"))) {
             // Not the daily limit: once the bag has room (bag cleanup, or the player) it works again.
             Log.i(tag, "bag is full: no more gifts opened for an hour");

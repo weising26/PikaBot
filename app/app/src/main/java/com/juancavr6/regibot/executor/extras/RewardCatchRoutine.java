@@ -88,6 +88,19 @@ public class RewardCatchRoutine extends Routine {
         }
     }
 
+    /** One catch that is already on screen (a gift's medal): Pinap first, ends after it. */
+    public void startSingle() {
+        Arrays.fill(outOf, false);
+        fed = 0;
+        caughtThrows = 0;
+        fedForThisThrow = false;
+        lastEncounter = System.currentTimeMillis();
+        leftAfterThis = 0;
+        researchMode = false;
+        active = true;
+        Log.i(tag, "catching one Pokémon (Pinap first)");
+    }
+
     /** Claims what is on screen and switches the mode on. */
     public void start() {
         Arrays.fill(outOf, false);

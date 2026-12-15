@@ -66,6 +66,12 @@ public class ExtrasManager {
      */
     public boolean onMapScreen(Bitmap mapShot) {
         if (rewards.onMap()) return true; // reward catching: no map tasks meanwhile
+        if (giftsAfterMedal) {
+            // Back on the map after a gift's medal catch: carry on opening and sending.
+            giftsAfterMedal = false;
+            runGifts();
+            return true;
+        }
         if (settings.rocketBalloons() && System.currentTimeMillis() > balloonNext) {
             android.graphics.PointF b = BalloonFinder.find(mapShot);
             if (b != null) {
@@ -92,7 +98,7 @@ public class ExtrasManager {
                     break;
                 case SettingsValuesProvider.EXTRA_GIFTS:
                     if (gifts.isDue()) {
-                        withBarHidden(gifts::run);
+                        runGifts();
                         return true;
                     }
                     break;
@@ -119,6 +125,17 @@ public class ExtrasManager {
             }
         }
         return false;
+    }
+
+    private boolean giftsAfterMedal;
+
+    /** A gift run; if a gift gave a medal, the catch after it gets a Pinap and gifts resume after. */
+    private void runGifts() {
+        withBarHidden(gifts::run);
+        if (gifts.takeMedal()) {
+            rewards.startSingle();
+            giftsAfterMedal = true;
+        }
     }
 
     private long popupChecked;
@@ -197,7 +214,7 @@ public class ExtrasManager {
             return;
         }
         if (mode == BattleRoutine.GIFTS) {
-            withBarHidden(gifts::run);
+            runGifts();
             return;
         }
         if (mode == BattleRoutine.REWARDS) {
