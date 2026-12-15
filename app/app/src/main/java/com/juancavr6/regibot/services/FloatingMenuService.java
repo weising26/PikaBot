@@ -293,12 +293,12 @@ public class FloatingMenuService extends Service implements View.OnClickListener
             return;
         }
         String[] choices = {getString(R.string.battle_raid), getString(R.string.battle_max),
-                getString(R.string.battle_rocket), getString(R.string.battle_rewards), getString(R.string.battle_gifts), getString(R.string.battle_research), getString(R.string.battle_buddy), getString(R.string.battle_trade), getString(R.string.battle_gym_here), getString(R.string.battle_stop)};
+                getString(R.string.battle_rocket), getString(R.string.battle_rewards), getString(R.string.battle_gifts), getString(R.string.battle_research), getString(R.string.battle_buddy), getString(R.string.battle_trade), getString(R.string.battle_gym_here), getString(R.string.battle_split_raid), getString(R.string.battle_gym_attack), getString(R.string.battle_stop)};
         android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(
                 new android.view.ContextThemeWrapper(this, android.R.style.Theme_DeviceDefault_Dialog_Alert))
                 .setTitle(R.string.battle_title)
                 .setItems(choices, (d, which) -> {
-                    if (which == 9) {
+                    if (which == 11) {
                         service.actionLoop.stopBattle();
                         return;
                     }
@@ -311,7 +311,9 @@ public class FloatingMenuService extends Service implements View.OnClickListener
                             : which == 5 ? com.juancavr6.regibot.executor.extras.BattleRoutine.RESEARCH
                             : which == 6 ? com.juancavr6.regibot.executor.extras.BattleRoutine.BUDDY
                             : which == 7 ? com.juancavr6.regibot.executor.extras.BattleRoutine.TRADE
-                            : com.juancavr6.regibot.executor.extras.BattleRoutine.GYM_HERE);
+                            : which == 8 ? com.juancavr6.regibot.executor.extras.BattleRoutine.GYM_HERE
+                            : which == 9 ? com.juancavr6.regibot.executor.extras.BattleRoutine.SPLIT_RAID
+                            : com.juancavr6.regibot.executor.extras.BattleRoutine.GYM_ATTACK);
                     if (!isRunning) {
                         isRunning = true;
                         updateMainButton();

@@ -115,6 +115,7 @@ public class ExtrasSettings {
     public static final String BATTLE_MAX_PHASE_SECONDS = "extra_battle_max_phase_seconds";
     public static final String BATTLE_DODGE = "extra_battle_dodge";
     public static final String ROCKET_SHIELD = "extra_rocket_shield";
+    public static final String ROCKET_BALLOONS = "extra_rocket_balloons";
     public static final String GYM_BERRY = "extra_gym_berry_list";
     public static final String GIFT_SEARCH = "extra_gift_search";
     public static final String GIFT_OPEN_SEARCH = "extra_gift_open_search";
@@ -260,6 +261,7 @@ public class ExtrasSettings {
     public boolean battleDodge() { return prefs.getBoolean(BATTLE_DODGE, true); }
     /** Rocket battles: use a Protect Shield when the game offers one (the user does). */
     public boolean rocketShield() { return prefs.getBoolean(ROCKET_SHIELD, true); }
+    public boolean rocketBalloons() { return prefs.getBoolean(ROCKET_BALLOONS, true); }
     /** Berry to feed gym defenders, as named in the game's berry list. */
     public String gymBerry() { return prefs.getString(GYM_BERRY, DEFAULT_GYM_BERRIES).trim(); }
 
@@ -310,7 +312,7 @@ public class ExtrasSettings {
             case TEXT_OPEN: def = "OPEN"; break;
             case TEXT_SEND_GIFT: def = "SEND GIFT,SEND A GIFT"; break;
             case TEXT_SEND: def = "SEND"; break;
-            case TEXT_OPEN_STOP: def = "MORE GIFTS,BAG IS FULL,ITEM BAG IS FULL"; break;
+            case TEXT_OPEN_STOP: def = "DAILY LIMIT REACHED,MORE GIFTS,BAG IS FULL,ITEM BAG IS FULL"; break;
             case TEXT_NO_GIFTS: def = "NO GIFTS,ANY GIFTS"; break;
             case TEXT_DISMISS: def = "OK,CLOSE,TAP TO CONTINUE,GO TO SUMMARY,GO TO BONUS CHALLENGE"; break;
             case TEXT_CLAIM_ALL: def = "CLAIM ALL"; break;
@@ -348,6 +350,11 @@ public class ExtrasSettings {
     // ---- gifts opened today ----
 
     public int openedToday() {
+        // Builds before 0.2.9 also counted taps that opened nothing, and a full bag counted as
+        // the day's limit: start from a clean count once.
+        if (!prefs.getBoolean("state_gifts_count_v2", false)) {
+            prefs.edit().putBoolean("state_gifts_count_v2", true).remove(STATE_OPEN_COUNT).apply();
+        }
         return prefs.getInt(STATE_OPEN_DAY, -1) == today() ? prefs.getInt(STATE_OPEN_COUNT, 0) : 0;
     }
 
@@ -358,6 +365,18 @@ public class ExtrasSettings {
     /** Marks today's limit as reached, e.g. when the game says no more gifts can be opened. */
     public void setOpenLimitReached() {
         prefs.edit().putInt(STATE_OPEN_DAY, today()).putInt(STATE_OPEN_COUNT, giftsOpenLimit()).apply();
+    }
+
+    private static final String STATE_OPEN_PAUSE = "state_gifts_open_pause_until";
+
+    /** Bag full: gifts can't be opened until there's room again, so opening waits an hour. */
+    public void pauseOpening(long ms) {
+        prefs.edit().putLong(STATE_OPEN_PAUSE, System.currentTimeMillis() + ms).apply();
+    }
+
+    /** Milliseconds until opening may be tried again after a full bag (0 if it may now). */
+    public long openPausedFor() {
+        return Math.max(0, prefs.getLong(STATE_OPEN_PAUSE, 0) - System.currentTimeMillis());
     }
 
     private static int today() {

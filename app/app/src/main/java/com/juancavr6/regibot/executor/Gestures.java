@@ -56,6 +56,22 @@ public class Gestures {
         return stroke(p, 60);
     }
 
+    /**
+     * Taps several points at the same moment, one finger each (x1, y1, x2, y2, ...): used for
+     * two accounts in split screen, like a thumb on each game.
+     */
+    public boolean tapMany(float[] xy) {
+        if (xy.length < 2) return false;
+        GestureDescription.Builder b = new GestureDescription.Builder();
+        for (int i = 0; i + 1 < xy.length; i += 2) {
+            Path p = new Path();
+            p.moveTo(xy[i], xy[i + 1]);
+            p.lineTo(xy[i], xy[i + 1]);
+            b.addStroke(new GestureDescription.StrokeDescription(p, 0, 40));
+        }
+        return send(b.build(), 40);
+    }
+
     public boolean tap(RectF box) {
         return tap(box.centerX(), box.centerY());
     }
@@ -151,11 +167,14 @@ public class Gestures {
     }
 
     private boolean stroke(Path path, long durationMs) {
+        return send(new GestureDescription.Builder()
+                .addStroke(new GestureDescription.StrokeDescription(path, 0, Math.max(1, durationMs)))
+                .build(), durationMs);
+    }
+
+    private boolean send(GestureDescription gesture, long durationMs) {
         final CountDownLatch latch = new CountDownLatch(1);
         final boolean[] completed = {false};
-        GestureDescription gesture = new GestureDescription.Builder()
-                .addStroke(new GestureDescription.StrokeDescription(path, 0, Math.max(1, durationMs)))
-                .build();
         boolean sent = service.dispatchGesture(gesture, new AccessibilityService.GestureResultCallback() {
             @Override
             public void onCompleted(GestureDescription g) {

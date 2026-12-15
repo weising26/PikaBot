@@ -375,6 +375,11 @@
             android:key="extra_rocket_shield"
             android:title="@string/extras_rocket_shield"
             android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="extra_rocket_balloons"
+            android:title="@string/extras_rocket_balloons"
+            android:summary="@string/extras_desc_rocket_balloons"
+            android:defaultValue="true" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/extras_title_bag">

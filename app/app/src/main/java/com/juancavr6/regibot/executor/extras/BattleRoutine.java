@@ -54,6 +54,10 @@ public class BattleRoutine extends Routine {
     public static final int TRADE = 9;
     /** Not a battle: berries for every defender of the gym on screen (see GymBerryRoutine.runHere). */
     public static final int GYM_HERE = 10;
+    /** Raid with two accounts in split screen (see SplitRaid). */
+    public static final int SPLIT_RAID = 11;
+    /** Attack the gym on screen (see GymAttack). */
+    public static final int GYM_ATTACK = 12;
 
     /** Meter share at which to tap in small bursts (the label then says "ALMOST FULL!"). */
     private static final float METER_SLOW = 0.95f;
@@ -79,6 +83,14 @@ public class BattleRoutine extends Routine {
         stopRequested = false;
         active = 1; // the party lead goes in first
         try {
+            if (mode == GYM_ATTACK) {
+                new GymAttack(this).fight();
+                return;
+            }
+            if (mode == SPLIT_RAID) {
+                new SplitRaid(this).fight();
+                return;
+            }
             toast(mode == MAX_BATTLE ? "PikaBot: Max Battle" : mode == ROCKET ? "PikaBot: Rocket battle" : "PikaBot: raid");
             if (mode == ROCKET) rocketFight();
             else fight(mode);

@@ -167,24 +167,30 @@ public class BuddyRoutine extends Routine {
         } else {
             Log.w(tag, "buddy not found on the play screen; rubbing the middle");
         }
-        float[] shift = {0f, 0.05f, -0.05f, 0.09f, -0.09f, 0f};
-        for (int i = 0; i < shift.length; i++) {
-            float y = Math.max(0.35f, Math.min(0.78f, cy + shift[i]));
+        // Buddies stand in different places and the finder can be fooled (wide arms, another
+        // background), so after the found spot it also rubs the middle and around it.
+        float[][] spots = {
+                {cx, cy}, {cx, cy + 0.05f}, {0.50f, 0.55f}, {0.50f, 0.47f}, {0.50f, 0.63f},
+                {0.38f, 0.55f}, {0.62f, 0.55f}, {cx, cy - 0.05f}};
+        for (int i = 0; i < spots.length; i++) {
+            float x = Math.max(0.20f, Math.min(0.80f, spots[i][0]));
+            float y = Math.max(0.35f, Math.min(0.78f, spots[i][1]));
+            float rx = i < 2 ? dx : 0.08f, ry = i < 2 ? dy : 0.04f;
             // The heart only shows for a second or two, so watch the screen while rubbing.
-            g.rubRelAsync(cx, y, dx, dy, 24, 3000);
+            g.rubRelAsync(x, y, rx, ry, 24, 3000);
             long end = System.currentTimeMillis() + 4000;
             int most = 0;
             while (System.currentTimeMillis() < end) {
                 int red = redHeart(shot());
                 most = Math.max(most, red);
                 if (red > base + 25) {
-                    Log.i(tag, "rub " + (i + 1) + " at y " + String.format("%.2f", y) + ": buddy heart shown");
+                    Log.i(tag, "rub " + (i + 1) + String.format(" at %.2f,%.2f", x, y) + ": buddy heart shown");
                     pause(Math.max(0, end - System.currentTimeMillis()));
                     return true;
                 }
                 pause(250);
             }
-            Log.i(tag, "rub " + (i + 1) + " at y " + String.format("%.2f", y) + ": no heart (red " + base + " -> " + most + ")");
+            Log.i(tag, "rub " + (i + 1) + String.format(" at %.2f,%.2f", x, y) + ": no heart (red " + base + " -> " + most + ")");
         }
         return false;
     }

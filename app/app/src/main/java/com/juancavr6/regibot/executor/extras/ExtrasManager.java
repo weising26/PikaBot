@@ -27,6 +27,8 @@ public class ExtrasManager {
     private final RouteRoutine route;
     private final TradeRoutine trade;
     private final TextFinder ocr;
+    private final Gestures gestures;
+    private long balloonNext; // no balloon taps before this time (one try per balloon)
 
     private final ActionService service;
     private List<com.juancavr6.regibot.ui.UIActionElement> order;
@@ -45,6 +47,7 @@ public class ExtrasManager {
         this.service = service;
         settings = new ExtrasSettings(service);
         Gestures g = new Gestures(service);
+        gestures = g;
         ocr = new TextFinder();
         goPlus = new GoPlusWatcher(service, looper, g, ocr, settings);
         gifts = new GiftRoutine(service, looper, g, ocr, settings);
@@ -63,6 +66,24 @@ public class ExtrasManager {
      */
     public boolean onMapScreen(Bitmap mapShot) {
         if (rewards.onMap()) return true; // reward catching: no map tasks meanwhile
+        if (settings.rocketBalloons() && System.currentTimeMillis() > balloonNext) {
+            android.graphics.PointF b = BalloonFinder.find(mapShot);
+            if (b != null) {
+                // One try, then two minutes before looking again: if the battle does not start
+                // (balloon gone, or already beaten) the bot must not keep tapping the same spot.
+                balloonNext = System.currentTimeMillis() + 120_000;
+                android.util.Log.i("ExtrasManager", "Rocket balloon at " + Math.round(b.x) + "," + Math.round(b.y));
+                gestures.tap(b.x, b.y);
+                try {
+                    Thread.sleep(2500); // the balloon flies down and the Grunt starts talking
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return true;
+                }
+                runBattle(BattleRoutine.ROCKET);
+                return true;
+            }
+        }
         // In the order set in Priority order on the main screen.
         for (com.juancavr6.regibot.ui.UIActionElement e : order()) {
             switch (e.getId()) {
@@ -100,6 +121,29 @@ public class ExtrasManager {
         return false;
     }
 
+    private long popupChecked;
+
+    /**
+     * Called by the main loop on a screen it does not handle (or cannot classify): closes an XP
+     * popup with a Lucky Egg button (friendship level-up, ...) with the X under the button, which
+     * a back press does not close. Reads the screen at most every 3 seconds. True if it tapped.
+     */
+    public boolean closeXpPopup(Bitmap shot) {
+        if (shot == null || System.currentTimeMillis() - popupChecked < 3000) return false;
+        popupChecked = System.currentTimeMillis();
+        TextFinder.Result r = ocr.read(shot);
+        if (Routine.isPhotoAlbum(r)) {
+            android.util.Log.i("ExtrasManager", "snapshot album: leaving it with the exit button");
+            gestures.tapAt(Routine.PHOTO_EXIT_X, Routine.PHOTO_EXIT_Y);
+            return true;
+        }
+        TextFinder.Line egg = Routine.luckyEggButton(r);
+        if (egg == null) return false;
+        android.util.Log.i("ExtrasManager", "XP popup with a Lucky Egg button: closing it with the X");
+        gestures.tap(r.width * 0.5f, Routine.closeBelowEgg(egg, r.height));
+        return true;
+    }
+
     /** Runs a task with RegiBot's floating bar hidden, so it covers no buttons; shows it again after. */
     private static void withBarHidden(Runnable task) {
         FloatingMenuService.setHiddenForTask(true);
@@ -117,6 +161,21 @@ public class ExtrasManager {
 
     /** Fights the raid / Max Battle on screen until the catch screen. See {@link BattleRoutine}. */
     public void runBattle(int mode) {
+        if (mode == BattleRoutine.SPLIT_RAID) {
+            withBarHidden(() -> battle.run(mode));
+            // The normal loop reads the whole screen as one game, so it must not run on a
+            // split screen: pause, as Volume Up does.
+            com.juancavr6.regibot.services.ActionService svc = com.juancavr6.regibot.services.ActionService.instance;
+            if (svc != null && svc.actionLoop != null && svc.actionLoop.isActive()) {
+                svc.handleAction("pause");
+                FloatingMenuService.pausedFromOutside();
+            }
+            return;
+        }
+        if (mode == BattleRoutine.GYM_ATTACK) {
+            withBarHidden(() -> battle.run(mode));
+            return;
+        }
         if (mode == BattleRoutine.GYM_HERE) {
             withBarHidden(gym::runHere);
             return;

@@ -127,13 +127,19 @@ public class ActionLooper implements Runnable {
                                         taskEggScreen();
                                         break;
                                     case "menusScreen":
+                                        // Screens back does not leave (snapshot album, XP popups).
+                                        if (extras != null && extras.closeXpPopup(lastScreenShot)) break;
                                         taskMenusScreen();
                                         break;
                                     default:
+                                        // XP popups (friendship level-up) ignore back: close them with their X.
+                                        if (extras != null && extras.closeXpPopup(lastScreenShot)) break;
                                         service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK);
                                         break;
                                 }
 
+                            } else if (extras != null) {
+                                extras.closeXpPopup(lastScreenShot);
                             }
                         }
                     } catch (InterruptedException e) {

@@ -44,7 +44,7 @@ public class GiftRoutine extends Routine {
 
     public boolean isDue() {
         if (!s.giftsEnabled()) return false;
-        boolean canOpen = s.giftsOpen() && s.openedToday() < s.giftsOpenLimit();
+        boolean canOpen = s.giftsOpen() && s.openedToday() < s.giftsOpenLimit() && s.openPausedFor() == 0;
         if (!canOpen && !s.giftsSend()) return false;
         return lastRun == 0 || System.currentTimeMillis() - lastRun >= s.giftsIntervalMs();
     }
@@ -74,7 +74,13 @@ public class GiftRoutine extends Routine {
         opened = 0;
         sent = 0;
         sortedByGift = false;
-        if (s.giftsOpen() && s.openedToday() < s.giftsOpenLimit()) {
+        if (!s.giftsOpen()) {
+            Log.i(tag, "opening gifts is switched off in Parameters");
+        } else if (s.openedToday() >= s.giftsOpenLimit()) {
+            Log.i(tag, "not opening: " + s.openedToday() + " of " + s.giftsOpenLimit() + " gifts already opened today (or the game said no more)");
+        } else if (s.openPausedFor() > 0) {
+            Log.i(tag, "not opening: the bag was full, trying again in " + (s.openPausedFor() / 60000 + 1) + " min");
+        } else {
             pass(s.giftOpenSearch(), true, false);
         }
         if (s.giftsSend()) {
@@ -95,6 +101,14 @@ public class GiftRoutine extends Routine {
         for (int i = 0; i < s.giftsMaxFriends() && (canOpen || canSend); i++) {
             TextFinder.Result r = read();
 
+            // "Daily limit reached. Come back tomorrow to open more Gifts." on the gift card.
+            if (canOpen && dailyLimit(r)) {
+                Log.i(tag, "game says: daily limit reached, no more gifts opened today");
+                s.setOpenLimitReached();
+                canOpen = false;
+                if (!canSend) break;
+            }
+
             // A friend who sent a gift shows the gift card first.
             TextFinder.Line open = r.findExact(s.words(ExtrasSettings.TEXT_OPEN));
             if (open != null) {
@@ -106,6 +120,14 @@ public class GiftRoutine extends Routine {
                     g.back();
                     pause(1500);
                 }
+                r = toProfile();
+                if (r == null) break;
+            } else if (r.findExact(s.words(ExtrasSettings.TEXT_SEND_GIFT)) == null
+                    && (r.contains(Collections.singletonList("GREETINGS FROM"))
+                        || r.findExact(Collections.singletonList("PHOTO")) != null)) {
+                // A gift card whose OPEN wasn't read, or its postcard photo (a swipe on the card
+                // opens it): back to the friend's profile.
+                Log.i(tag, "on a gift card / postcard, not the profile: going back");
                 r = toProfile();
                 if (r == null) break;
             }
@@ -195,7 +217,7 @@ public class GiftRoutine extends Routine {
         if (forOpening) {
             if (sortBy("GIFT", 0.77f)) sortedByGift = true;
         } else if (sortedByGift) {
-            if (sortBy("FRIENDSHIP LEVEL", 0.69f)) { sortedByGift = false; friendshipArrowDown(); }
+            if (sortBy("FRIENDSHIP LEVEL", 0.69f)) sortedByGift = false;
         }
         tapSpot(Anchor.FRIEND_FIRST);
         pause(2500);
@@ -204,22 +226,52 @@ public class GiftRoutine extends Routine {
 
     /**
      * Friend list sort button (bottom right) › one of RECENT, AT A RAID, ONLINE, NAME, NICKNAME,
-     * FRIENDSHIP LEVEL, GIFT, CAN RECEIVE A GIFT. Only taps a row once the menu is seen open.
+     * FRIENDSHIP LEVEL, GIFT, CAN RECEIVE A GIFT, with its arrow pointing down (gifts first,
+     * highest friendship first).
+     *
+     * In the menu only the current sort has an arrow, right of its icon. Tapping the current
+     * sort again reverses it, so the row is read first: arrow down already → just close the menu;
+     * arrow up → tap once to reverse; no arrow → tap to choose it. Then the menu is opened again
+     * to check. Only taps a row once the menu is seen open.
      */
     private boolean sortBy(String option, float fallbackY) throws Abort {
-        g.tapAt(0.86f, 0.94f);
-        pause(1300);
-        TextFinder.Result r = read();
-        if (r.findExact(Collections.singletonList("FRIENDSHIP LEVEL")) == null
-                && r.findExact(Collections.singletonList("NICKNAME")) == null) {
-            Log.w(tag, "sort menu did not open");
-            return false;
+        for (int attempt = 0; attempt < 3; attempt++) {
+            g.tapAt(0.86f, 0.94f);
+            pause(1300);
+            Bitmap bmp = shot();
+            TextFinder.Result r = read(bmp);
+            if (r.findExact(Collections.singletonList("FRIENDSHIP LEVEL")) == null
+                    && r.findExact(Collections.singletonList("NICKNAME")) == null) {
+                Log.w(tag, "sort menu did not open");
+                return attempt > 0;
+            }
+            TextFinder.Line row = r.findExact(Collections.singletonList(option));
+            if (row == null) {
+                // Text not read: tap where the row usually is, once, and leave it.
+                if (attempt == 0) g.tapAt(0.80f, fallbackY);
+                else g.tapAt(0.86f, 0.94f);
+                pause(1800);
+                Log.i(tag, "friend list sorted by " + option + " (row not read)");
+                return true;
+            }
+            int dir = arrowDirection(bmp, row);
+            if (dir == ARROW_DOWN) {
+                Log.i(tag, "friend list sorted by " + option + ", arrow down");
+                g.tapAt(0.86f, 0.94f); // the X closes the menu
+                pause(1000);
+                return true;
+            }
+            if (dir == ARROW_UNCLEAR) {
+                // It is the current sort but the arrow could not be read: leave it as it is.
+                Log.i(tag, option + " is the current sort, arrow not read; leaving it");
+                g.tapAt(0.86f, 0.94f);
+                pause(1000);
+                return true;
+            }
+            Log.i(tag, dir == ARROW_UP ? option + " arrow points up, reversing it" : "sorting by " + option);
+            g.tap(row.box);
+            pause(1800);
         }
-        TextFinder.Line row = r.findExact(Collections.singletonList(option));
-        if (row != null) g.tap(row.box);
-        else g.tapAt(0.80f, fallbackY);
-        pause(1800);
-        Log.i(tag, "friend list sorted by " + option);
         return true;
     }
 
@@ -227,64 +279,52 @@ public class GiftRoutine extends Routine {
     private void restoreSort() throws Abort {
         if (!exitToMap() || !openFriendList()) return;
         for (int i = 0; i < 4 && read().findWord(s.words(ExtrasSettings.TEXT_SEARCH)) == null; i++) pause(1200);
-        if (sortBy("FRIENDSHIP LEVEL", 0.69f)) friendshipArrowDown();
+        sortBy("FRIENDSHIP LEVEL", 0.69f);
         exitToMap();
     }
 
-    /**
-     * Friendship level should sort highest first: the arrow right of the heart in the sort menu
-     * points down. Opens the menu, reads the arrow, and taps FRIENDSHIP LEVEL again (which
-     * reverses it) while it points up. Leaves the menu closed.
-     */
-    private void friendshipArrowDown() throws Abort {
-        for (int i = 0; i < 3; i++) {
-            g.tapAt(0.86f, 0.94f);
-            pause(1300);
-            Bitmap bmp = shot();
-            TextFinder.Result r = read(bmp);
-            TextFinder.Line row = r.findExact(Collections.singletonList("FRIENDSHIP LEVEL"));
-            if (row == null) { Log.w(tag, "sort menu did not open to check the arrow"); return; }
-            int dir = arrowDirection(bmp, row);
-            if (dir != 0) {
-                Log.i(tag, dir == 1 ? "friendship level arrow points down" : "friendship arrow not read");
-                g.tapAt(0.86f, 0.94f); // the X closes the menu
-                pause(1000);
-                return;
-            }
-            Log.i(tag, "friendship level arrow points up, reversing it");
-            g.tap(row.box);
-            pause(1800);
-        }
-    }
+    private static final int ARROW_UP = 0, ARROW_DOWN = 1, ARROW_UNCLEAR = -1, NO_ARROW = 2;
 
-    /** 1 = the green arrow right of the heart points down, 0 = up, -1 = not found. */
+    /**
+     * The sort row's arrow: right of the row's text there is the row's green icon, and for the
+     * current sort only, a green arrow right of the icon (measured on the pad: icon 85-90% of the
+     * width, arrow 93-96%). One green group = no arrow (not the current sort).
+     */
     private static int arrowDirection(Bitmap bmp, TextFinder.Line row) {
         int w = bmp.getWidth(), h = bmp.getHeight();
         int y0 = Math.max(0, (int) (row.box.centerY() - 0.025f * h));
         int y1 = Math.min(h, (int) (row.box.centerY() + 0.025f * h));
         int x0 = Math.max(0, (int) row.box.right);
-        // Columns that hold green; the arrow is the rightmost group (the heart ring is left of it).
-        int right = -1, left = -1;
-        for (int x = w - 1; x >= x0; x--) {
+        // Green column groups from the left; a gap of more than 3 columns separates groups.
+        java.util.List<int[]> groups = new java.util.ArrayList<>();
+        int start = -1, lastGreen = -10;
+        for (int x = x0; x < w; x++) {
             boolean any = false;
             for (int y = y0; y < y1 && !any; y++) any = arrowGreen(bmp.getPixel(x, y));
-            if (any) { if (right < 0) right = x; left = x; }
-            else if (right >= 0 && left - x > 3) break;
+            if (any) {
+                if (start < 0 || x - lastGreen > 4) {
+                    if (start >= 0) groups.add(new int[]{start, lastGreen});
+                    start = x;
+                }
+                lastGreen = x;
+            }
         }
-        if (right < 0) return -1;
+        if (start >= 0) groups.add(new int[]{start, lastGreen});
+        if (groups.size() < 2) return NO_ARROW;
+        int left = groups.get(groups.size() - 1)[0], right = groups.get(groups.size() - 1)[1];
         java.util.List<Integer> widths = new java.util.ArrayList<>();
         for (int y = y0; y < y1; y++) {
             int n = 0;
             for (int x = left; x <= right; x++) if (arrowGreen(bmp.getPixel(x, y))) n++;
             if (n > 0) widths.add(n);
         }
-        if (widths.size() < 6) return -1;
+        if (widths.size() < 6) return ARROW_UNCLEAR;
         int t = widths.size() / 3;
         float top = 0, bottom = 0;
         for (int i = 0; i < t; i++) { top += widths.get(i); bottom += widths.get(widths.size() - 1 - i); }
-        if (bottom > top * 1.3f) return 1;   // wide head at the bottom
-        if (top > bottom * 1.3f) return 0;   // wide head at the top
-        return -1;
+        if (bottom > top * 1.3f) return ARROW_DOWN;   // wide head at the bottom
+        if (top > bottom * 1.3f) return ARROW_UP;     // wide head at the top
+        return ARROW_UNCLEAR;
     }
 
     private static boolean arrowGreen(int c) {
@@ -292,28 +332,47 @@ public class GiftRoutine extends Routine {
         return g > 190 && g - r > 35 && g - b > 20;
     }
 
-    /** Map → avatar → FRIENDS tab. */
+    /**
+     * Map → avatar → FRIENDS tab. Retried: a game notification ("... has invited you to join
+     * their weekly challenge group!") can cover the tabs, so the first tap may not open it.
+     */
     private boolean openFriendList() throws Abort {
         tapSpot(Anchor.TRAINER_AVATAR);
         pause(2500);
-        TextFinder.Result r = read();
-        TextFinder.Line tab = r.findContaining(s.words(ExtrasSettings.TEXT_FRIENDS));
-        if (r.findWord(s.words(ExtrasSettings.TEXT_SEARCH)) != null) {
-            // The game remembers the last tab: the profile can open straight on the friend list.
-            Log.i(tag, "already on the friend list");
-        } else if (tab != null && tab.box.centerY() <= r.height * 0.2f) {
-            g.tap(tab.box);
-        } else if (r.contains(Collections.singletonList("BUDDY"))) {
-            // The profile can open on the Buddy tab, where OCR misses the FRIENDS label;
-            // the tabs sit at the top centre (FRIENDS measured at 0.5, 0.07).
-            Log.i(tag, "FRIENDS label not read, tapping the tab by position");
-            g.tapAt(0.5f, 0.07f);
-        } else {
-            Log.w(tag, "FRIENDS tab not found: " + r);
-            return false;
+        for (int attempt = 0; attempt < 4; attempt++) {
+            TextFinder.Result r = read();
+            if (r.findWord(s.words(ExtrasSettings.TEXT_SEARCH)) != null) {
+                // The game remembers the last tab: the profile can open straight on the friend list.
+                if (attempt == 0) Log.i(tag, "already on the friend list");
+                return true;
+            }
+            TextFinder.Line tab = r.findContaining(s.words(ExtrasSettings.TEXT_FRIENDS));
+            if (r.findExact(s.words(ExtrasSettings.TEXT_OPEN)) != null) {
+                // A friend's gift card is still open (left from before): back out of it.
+                Log.i(tag, "a gift card is open: going back");
+                g.back();
+                pause(1500);
+                continue;
+            }
+            if (tab != null && tab.box.centerY() <= r.height * 0.2f) {
+                g.tap(tab.box);
+            } else if (r.contains(Collections.singletonList("BUDDY"))) {
+                // The profile can open on the Buddy tab, where OCR misses the FRIENDS label;
+                // the tabs sit at the top centre (FRIENDS measured at 0.5, 0.07).
+                Log.i(tag, "FRIENDS label not read, tapping the tab by position");
+                g.tapAt(0.5f, 0.07f);
+            } else if (attempt == 0) {
+                Log.w(tag, "FRIENDS tab not found: " + r);
+                return false;
+            }
+            pause(2000);
         }
-        pause(2000);
         return true;
+    }
+
+    /** The game's "Daily limit reached. Come back tomorrow to open more Gifts." */
+    private static boolean dailyLimit(TextFinder.Result r) {
+        return r.contains(java.util.Arrays.asList("DAILY LIMIT REACHED", "DAILY LIMIT", "COME BACK TOMORROW"));
     }
 
     /** Friend's name: the top-left text of the profile (below the status bar). */
@@ -368,10 +427,20 @@ public class GiftRoutine extends Routine {
         }
         pause(1000);
         TextFinder.Result r = read();
-        if (r.contains(s.words(ExtrasSettings.TEXT_OPEN_STOP))) {
-            Log.i(tag, "game says no more gifts can be opened");
+        if (r.contains(java.util.Arrays.asList("BAG IS FULL", "ITEM BAG IS FULL", "BAG FULL"))) {
+            // Not the daily limit: once the bag has room (bag cleanup, or the player) it works again.
+            Log.i(tag, "bag is full: no more gifts opened for an hour");
+            s.pauseOpening(60 * 60 * 1000L);
+            return LIMIT;
+        }
+        if (dailyLimit(r) || r.contains(s.words(ExtrasSettings.TEXT_OPEN_STOP))) {
+            Log.i(tag, "game says no more gifts can be opened today");
             s.setOpenLimitReached();
             return LIMIT;
+        }
+        if (r.findExact(s.words(ExtrasSettings.TEXT_OPEN)) != null) {
+            Log.w(tag, "the gift card still shows OPEN: not counted as opened");
+            return NONE;
         }
         s.addOpened();
         return DONE;

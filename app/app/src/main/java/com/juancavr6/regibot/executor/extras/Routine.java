@@ -101,6 +101,28 @@ abstract class Routine {
             else g.back();
             return true;
         }
+        if (isPhotoAlbum(r)) {
+            Log.i(tag, "snapshot album: leaving it with the exit button (top left)");
+            g.tapAt(PHOTO_EXIT_X, PHOTO_EXIT_Y);
+            return true;
+        }
+        TextFinder.Line egg = luckyEggButton(r);
+        if (egg != null) {
+            Log.i(tag, "Lucky Egg popup: closing it with the X");
+            g.tap(r.width * 0.5f, closeBelowEgg(egg, r.height));
+            return true;
+        }
+        if (r.contains(java.util.Arrays.asList("REVIEW REMOTE TRADE", "REVIEW REMOTE"))) {
+            // A friend's profile with a waiting remote trade first shows "Review Remote Trade
+            // Request" over it (the profile, SEND GIFT included, still shows faintly behind).
+            // Close it with the round X at the bottom middle (pad: 92% down, just above the
+            // SEND GIFT / TRADE labels); never review or accept the trade.
+            TextFinder.Line label = r.findExact(s.words(ExtrasSettings.TEXT_SEND_GIFT));
+            float y = label != null ? label.box.centerY() - 0.02f * r.height : 0.921f * r.height;
+            Log.i(tag, "remote trade request over the profile: closing it");
+            g.tap(r.width * 0.5f, y);
+            return true;
+        }
         TextFinder.Line skip = r.findExact(s.words(ExtrasSettings.TEXT_POPUP_BUTTONS));
         if (skip != null) {
             Log.i(tag, "popup: tapping " + skip.raw);
@@ -108,6 +130,34 @@ abstract class Routine {
             return true;
         }
         return false;
+    }
+
+    /**
+     * The USE LUCKY EGG / USE A LUCKY EGG button itself (the whole line is the button text), on
+     * XP popups such as a friendship level-up ("You and ... are now Ultra Friends! 75,000 XP")
+     * or the raid XP screen. Never tapped: the X is just below it. The line "+75,000 XP IF YOU
+     * USE A LUCKY EGG" above the button is not accepted, since the X measured from it would be
+     * the button.
+     */
+    public static TextFinder.Line luckyEggButton(TextFinder.Result r) {
+        return r.findExact(java.util.Arrays.asList("USE LUCKY EGG", "USE A LUCKY EGG"));
+    }
+
+    /** The exit button at the top left of a snapshot and the snapshot album (measured on the phone). */
+    public static final float PHOTO_EXIT_X = 0.11f, PHOTO_EXIT_Y = 0.085f;
+
+    /**
+     * The snapshot album (a photo with SHARE, and the FEATURED / RECENT / FLAIR / MESSAGES tabs
+     * below): back does not leave it, only the exit button at the top left does.
+     */
+    public static boolean isPhotoAlbum(TextFinder.Result r) {
+        return r.findExact(java.util.Collections.singletonList("SHARE")) != null
+                && r.contains(java.util.Arrays.asList("RECENTLY RECEIVED", "FEATURED", "FLAIR"));
+    }
+
+    /** The round X under the Lucky Egg button (F7: button 85.5% down, X 94%; raid XP screen: 84.3% and 93.8%). */
+    public static float closeBelowEgg(TextFinder.Line egg, int height) {
+        return Math.min(0.97f * height, egg.box.centerY() + 0.088f * height);
     }
 
     protected void tapSpot(ExtrasSettings.Anchor a) throws Abort {
