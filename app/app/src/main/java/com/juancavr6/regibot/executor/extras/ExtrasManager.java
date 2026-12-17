@@ -69,7 +69,7 @@ public class ExtrasManager {
         if (giftsAfterMedal) {
             // Back on the map after a gift's medal catch: carry on opening and sending.
             giftsAfterMedal = false;
-            runGifts();
+            runGifts(giftsWhich);
             return true;
         }
         if (settings.rocketBalloons() && System.currentTimeMillis() > balloonNext) {
@@ -128,14 +128,20 @@ public class ExtrasManager {
     }
 
     private boolean giftsAfterMedal;
+    private int giftsWhich = GiftRoutine.BOTH;
 
-    /** A gift run; if a gift gave a medal, the catch after it gets a Pinap and gifts resume after. */
-    private void runGifts() {
-        withBarHidden(gifts::run);
+    /** A gift run (both, or the open-only / send-only menu items); a medal's catch comes first, then gifts resume. */
+    private void runGifts(int which) {
+        giftsWhich = which;
+        withBarHidden(() -> gifts.run(which));
         if (gifts.takeMedal()) {
             rewards.startSingle();
             giftsAfterMedal = true;
         }
+    }
+
+    private void runGifts() {
+        runGifts(GiftRoutine.BOTH);
     }
 
     private long popupChecked;
@@ -214,7 +220,15 @@ public class ExtrasManager {
             return;
         }
         if (mode == BattleRoutine.GIFTS) {
-            runGifts();
+            runGifts(GiftRoutine.BOTH);
+            return;
+        }
+        if (mode == BattleRoutine.GIFTS_OPEN) {
+            runGifts(GiftRoutine.OPEN_ONLY);
+            return;
+        }
+        if (mode == BattleRoutine.GIFTS_SEND) {
+            runGifts(GiftRoutine.SEND_ONLY);
             return;
         }
         if (mode == BattleRoutine.REWARDS) {

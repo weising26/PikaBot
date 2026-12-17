@@ -63,7 +63,7 @@ Turn each one on under **Parameters**.
   - In the lobby and on the team and Mega Evolve screens it waits for you.
   - After a win it closes the XP screen with the **X** (never **USE A LUCKY EGG**), then goes to the summary and the bonus catch.
 - **Team GO Rocket battle.** Battle, party, attacks, charged-move bubbles, shields, then the Shadow Pokémon catch.
-- **Open and send gifts now.** Runs the gift routine once, even when automatic gifts are switched off.
+- **Open gifts now** and **Send gifts now.** Two separate tasks: each runs once (only opening, or only sending), even when that part is switched off for automatic gifts.
   - Turn off **Send and open gifts automatically** under Parameters to use gifts only this way.
 - **Claim and catch Today's research.**
   - It opens Research › **Today**. If the screen opens on GO Pass, it switches to the Research tab first.

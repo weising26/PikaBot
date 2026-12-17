@@ -77,6 +77,19 @@ public class GiftRoutine extends Routine {
 
     private int opened, sent;
     private boolean sortedByGift;
+    /** BOTH (automatic gifts and the old menu item), or only OPEN or SEND (the two menu items). */
+    static final int BOTH = 0, OPEN_ONLY = 1, SEND_ONLY = 2;
+    private int only = BOTH;
+
+    /** A gift run that only opens, only sends, or does both. */
+    public void run(int which) {
+        only = which;
+        try {
+            run();
+        } finally {
+            only = BOTH;
+        }
+    }
 
     /**
      * Two passes, as in the user's Automate flows: open gifts from the "interactable" search,
@@ -89,7 +102,9 @@ public class GiftRoutine extends Routine {
         sent = 0;
         sortedByGift = false;
         medal = false;
-        if (!s.giftsOpen()) {
+        if (only == SEND_ONLY) {
+            // sending only: no opening pass
+        } else if (only == BOTH && !s.giftsOpen()) {
             Log.i(tag, "opening gifts is switched off in Parameters");
         } else if (s.openedToday() >= s.giftsOpenLimit()) {
             Log.i(tag, "not opening: " + s.openedToday() + " of " + s.giftsOpenLimit() + " gifts already opened today (or the game said no more)");
@@ -102,11 +117,13 @@ public class GiftRoutine extends Routine {
             toast("PikaBot: medal earned, catching it (opened " + opened + " so far)");
             return;
         }
-        if (s.giftsSend()) {
+        if (only == SEND_ONLY || (only == BOTH && s.giftsSend())) {
             pass(s.giftSearch(), false, true);
         }
         if (sortedByGift) restoreSort();
-        toast("PikaBot: opened " + opened + " gift(s), sent " + sent);
+        toast(only == OPEN_ONLY ? "PikaBot: opened " + opened + " gift(s)"
+                : only == SEND_ONLY ? "PikaBot: sent " + sent + " gift(s)"
+                : "PikaBot: opened " + opened + " gift(s), sent " + sent);
     }
 
     private void pass(String search, boolean canOpen, boolean canSend) throws Abort {
@@ -243,9 +260,17 @@ public class GiftRoutine extends Routine {
         } else if (sortedByGift) {
             if (sortBy("FRIENDSHIP LEVEL", 0.69f)) sortedByGift = false;
         }
-        tapSpot(Anchor.FRIEND_FIRST);
-        pause(2500);
-        return true;
+        // The list reloads after a sort; a tap during that does nothing, so check that the
+        // friend opened (their profile or gift card) and tap again if still on the list.
+        for (int t = 0; t < 3; t++) {
+            tapSpot(Anchor.FRIEND_FIRST);
+            pause(2500);
+            if (!onFriendList(read())) return true;
+            Log.i(tag, "still on the friend list: tapping the first friend again");
+            pause(1000);
+        }
+        Log.w(tag, "the first friend did not open");
+        return false;
     }
 
     /**
@@ -336,6 +361,11 @@ public class GiftRoutine extends Routine {
         if (start >= 0) groups.add(new int[]{start, lastGreen});
         if (groups.size() < 2) return NO_ARROW;
         int left = groups.get(groups.size() - 1)[0], right = groups.get(groups.size() - 1)[1];
+        // The arrow sits well right of the icon (93-96% of the width; every icon ends before
+        // 90%). Green specks by the text made the GIFT icon look like a second group, i.e. an
+        // arrow, on the Redmi Pad: it was taken for the current sort and the list stayed as it was.
+        int prevRight = groups.get(groups.size() - 2)[1];
+        if (left < 0.91f * w || left - prevRight < 0.02f * w) return NO_ARROW;
         java.util.List<Integer> widths = new java.util.ArrayList<>();
         for (int y = y0; y < y1; y++) {
             int n = 0;
@@ -385,9 +415,13 @@ public class GiftRoutine extends Routine {
                 // the tabs sit at the top centre (FRIENDS measured at 0.5, 0.07).
                 Log.i(tag, "FRIENDS label not read, tapping the tab by position");
                 g.tapAt(0.5f, 0.07f);
-            } else if (attempt == 0) {
+            } else if (attempt == 3) {
                 Log.w(tag, "FRIENDS tab not found: " + r);
                 return false;
+            } else {
+                // A banner ("Friendship level with ... increased!") can cover the tabs for a
+                // few seconds: wait for it to go.
+                Log.i(tag, "FRIENDS tab not read yet, waiting");
             }
             pause(2000);
         }
@@ -485,9 +519,42 @@ public class GiftRoutine extends Routine {
      */
     private TextFinder.Result toProfile() throws Abort {
         List<String> dismiss = s.words(ExtrasSettings.TEXT_DISMISS);
+        int itemWaits = 0;
         for (int i = 0; i < 6; i++) {
             TextFinder.Result r = read();
             if (r.findExact(s.words(ExtrasSettings.TEXT_SEND_GIFT)) != null) return r;
+            if (r.contains(Collections.singletonList("EXIT POK"))) {
+                // Backed out too far: stay in the game.
+                TextFinder.Line cancel = r.findExact(Collections.singletonList("CANCEL"));
+                if (cancel != null) g.tap(cancel.box);
+                Log.w(tag, "reached the exit prompt: cancelled");
+                return null;
+            }
+            if (onFriendList(r)) {
+                // After an opened gift the game can go back to the friend list (seen on the
+                // Redmi Pad), not the profile: open the first friend again instead of backing
+                // out to the map.
+                Log.i(tag, "back on the friend list: opening the first friend");
+                tapSpot(Anchor.FRIEND_FIRST);
+                pause(2500);
+                continue;
+            }
+            if (giftItems(r) && r.findExact(s.words(ExtrasSettings.TEXT_OPEN)) == null) {
+                // The items from an opened gift ("+1 Ultra Ball", "+100 Stardust"): they close
+                // by themselves, so wait, and only tap if they stay. Back would also close the
+                // friend's profile appearing under them (Redmi Pad), ending up on the friend list.
+                if (++itemWaits > 2) g.tapAt(0.5f, 0.16f);
+                pause(1500);
+                i--; // waiting here doesn't use up the tries
+                if (itemWaits > 6) break;
+                continue;
+            }
+            if (r.lines.size() < 4 && i < 5) {
+                // Nothing read yet (the profile is still loading after a gift): look again
+                // rather than pressing back, which leaves the profile for the friend list.
+                pause(1200);
+                continue;
+            }
             TextFinder.Line d = r.findExact(dismiss);
             if (d != null) g.tap(d.box);
             else g.back();
@@ -495,6 +562,26 @@ public class GiftRoutine extends Routine {
         }
         Log.w(tag, "could not get back to the friend's profile");
         return null;
+    }
+
+    /** The items screen after a gift opens: "STARDUST", or at least two "+N" amounts (they fade out first). */
+    private static boolean giftItems(TextFinder.Result r) {
+        if (r.contains(Collections.singletonList("STARDUST"))) return true;
+        int n = 0;
+        for (TextFinder.Line l : r.lines) if (l.text.matches("\\+ ?\\d{1,4}")) n++;
+        return n >= 2;
+    }
+
+    /** The FRIENDS tab's list: the tab header with the friend count or the search box, and friend rows. */
+    private static boolean onFriendList(TextFinder.Result r) {
+        if (r.findExact(Collections.singletonList("FRIENDS")) == null) return false;
+        return r.findExact(Collections.singletonList("SOCIAL")) != null
+                && (r.findContaining(Collections.singletonList("SENT YOU A GIFT")) != null
+                    || r.findContaining(Collections.singletonList("CAUGHT")) != null
+                    || r.findContaining(Collections.singletonList("FRIENDLEVEL")) != null
+                    || r.findContaining(Collections.singletonList("AGO")) != null
+                    || r.findContaining(Collections.singletonList("YESTERDAY")) != null
+                    || r.findContaining(Collections.singletonList("TODAY")) != null);
     }
 
     /** Tablets: 0.12 of the height above the SEND GIFT label (0.81 if it is not read). */

@@ -293,27 +293,25 @@ public class FloatingMenuService extends Service implements View.OnClickListener
             return;
         }
         String[] choices = {getString(R.string.battle_raid), getString(R.string.battle_max),
-                getString(R.string.battle_rocket), getString(R.string.battle_rewards), getString(R.string.battle_gifts), getString(R.string.battle_research), getString(R.string.battle_buddy), getString(R.string.battle_trade), getString(R.string.battle_gym_here), getString(R.string.battle_split_raid), getString(R.string.battle_gym_attack), getString(R.string.battle_stop)};
+                getString(R.string.battle_rocket), getString(R.string.battle_rewards),
+                getString(R.string.battle_gifts_open), getString(R.string.battle_gifts_send),
+                getString(R.string.battle_research), getString(R.string.battle_buddy), getString(R.string.battle_trade),
+                getString(R.string.battle_gym_here), getString(R.string.battle_split_raid), getString(R.string.battle_gym_attack),
+                getString(R.string.battle_stop)};
+        final int[] modes = {com.juancavr6.regibot.executor.extras.BattleRoutine.RAID, com.juancavr6.regibot.executor.extras.BattleRoutine.MAX_BATTLE,
+                com.juancavr6.regibot.executor.extras.BattleRoutine.ROCKET, com.juancavr6.regibot.executor.extras.BattleRoutine.REWARDS,
+                com.juancavr6.regibot.executor.extras.BattleRoutine.GIFTS_OPEN, com.juancavr6.regibot.executor.extras.BattleRoutine.GIFTS_SEND,
+                com.juancavr6.regibot.executor.extras.BattleRoutine.RESEARCH, com.juancavr6.regibot.executor.extras.BattleRoutine.BUDDY, com.juancavr6.regibot.executor.extras.BattleRoutine.TRADE,
+                com.juancavr6.regibot.executor.extras.BattleRoutine.GYM_HERE, com.juancavr6.regibot.executor.extras.BattleRoutine.SPLIT_RAID, com.juancavr6.regibot.executor.extras.BattleRoutine.GYM_ATTACK};
         android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(
                 new android.view.ContextThemeWrapper(this, android.R.style.Theme_DeviceDefault_Dialog_Alert))
                 .setTitle(R.string.battle_title)
                 .setItems(choices, (d, which) -> {
-                    if (which == 11) {
+                    if (which >= modes.length) { // Stop
                         service.actionLoop.stopBattle();
                         return;
                     }
-                    service.actionLoop.requestBattle(which == 0
-                            ? com.juancavr6.regibot.executor.extras.BattleRoutine.RAID
-                            : which == 1 ? com.juancavr6.regibot.executor.extras.BattleRoutine.MAX_BATTLE
-                            : which == 2 ? com.juancavr6.regibot.executor.extras.BattleRoutine.ROCKET
-                            : which == 3 ? com.juancavr6.regibot.executor.extras.BattleRoutine.REWARDS
-                            : which == 4 ? com.juancavr6.regibot.executor.extras.BattleRoutine.GIFTS
-                            : which == 5 ? com.juancavr6.regibot.executor.extras.BattleRoutine.RESEARCH
-                            : which == 6 ? com.juancavr6.regibot.executor.extras.BattleRoutine.BUDDY
-                            : which == 7 ? com.juancavr6.regibot.executor.extras.BattleRoutine.TRADE
-                            : which == 8 ? com.juancavr6.regibot.executor.extras.BattleRoutine.GYM_HERE
-                            : which == 9 ? com.juancavr6.regibot.executor.extras.BattleRoutine.SPLIT_RAID
-                            : com.juancavr6.regibot.executor.extras.BattleRoutine.GYM_ATTACK);
+                    service.actionLoop.requestBattle(modes[which]);
                     if (!isRunning) {
                         isRunning = true;
                         updateMainButton();

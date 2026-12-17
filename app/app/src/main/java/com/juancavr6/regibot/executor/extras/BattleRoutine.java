@@ -58,6 +58,10 @@ public class BattleRoutine extends Routine {
     public static final int SPLIT_RAID = 11;
     /** Attack the gym on screen (see GymAttack). */
     public static final int GYM_ATTACK = 12;
+    /** Not a battle: only open gifts now (see GiftRoutine), even when opening is off in Parameters. */
+    public static final int GIFTS_OPEN = 13;
+    /** Not a battle: only send gifts now (see GiftRoutine), even when sending is off in Parameters. */
+    public static final int GIFTS_SEND = 14;
 
     /** Meter share at which to tap in small bursts (the label then says "ALMOST FULL!"). */
     private static final float METER_SLOW = 0.95f;

@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name" translatable="false">PikaBot</string>
-    <string name="app_release_version" translatable="false">0.2.11</string>
+    <string name="app_release_version" translatable="false">0.2.12</string>
 
     <string name="displayText_loading">Loading</string>
     <string name="displayText_ready">All set! Press play</string>
@@ -175,6 +175,8 @@
     <string name="battle_rocket">Team GO Rocket battle on screen</string>
     <string name="battle_rewards">Catch reward Pokémon (claim all, Pinap first)</string>
     <string name="battle_gifts">Open and send gifts now</string>
+    <string name="battle_gifts_open">Open gifts now</string>
+    <string name="battle_gifts_send">Send gifts now</string>
     <string name="battle_research">Claim and catch Today\'s research</string>
     <string name="battle_stop">Stop battle / reward catching</string>
     <string name="extras_word_claim_all">Claim all rewards</string>
