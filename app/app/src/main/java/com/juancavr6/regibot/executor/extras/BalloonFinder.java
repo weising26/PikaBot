@@ -14,7 +14,8 @@ import java.util.ArrayDeque;
  * (the letter); above it, a block that is mostly the balloon's grey (grey to blue-grey, darker
  * than the map's roads and parks). Checked on 2,400 saved screenshots: the only hit on a map
  * screen was the balloon; red research stamps and battle screens also pass, so call this on the
- * map screen only.
+ * map screen only. Updated for the POCO F7 (a smaller, bluer-lit balloon): the grey box follows
+ * the shield's size, and the map beside the balloon must not be grey too (rainy maps are).
  */
 final class BalloonFinder {
 
@@ -78,17 +79,36 @@ final class BalloonFinder {
             }
             if (wt < 0.04f * wn) continue;
 
-            // The balloon's grey above the shield.
+            // The balloon's grey above the shield. The balloon's size on screen follows the
+            // shield's (smaller on the POCO F7 than on the F4), so the box is scaled by it.
+            float k = Math.max(0.6f, Math.min(1.3f, bw / 0.10f));
+            int gy0 = (int) (cy - 0.20f * k * w), gy1 = (int) (cy - 0.07f * k * w);
             int gn = 0, gt = 0;
-            for (int y = (int) (cy - 0.20f * w); y < (int) (cy - 0.07f * w); y += st) {
-                for (int x = (int) (cx - 0.07f * w); x < (int) (cx + 0.10f * w); x += st) {
+            for (int y = gy0; y < gy1; y += st) {
+                for (int x = (int) (cx - 0.07f * k * w); x < (int) (cx + 0.10f * k * w); x += st) {
                     if (x < 0 || y < 0 || x >= w || y >= h) continue;
                     gn++;
                     if (isBalloonGrey(bmp.getPixel(x, y))) gt++;
                 }
             }
             float grey = gt / (float) Math.max(1, gn);
-            if (grey >= 0.65f && grey > bestGrey) {
+            // Beside the balloon the map shows through; in rain the whole map turns slate grey
+            // (and the red marks of Rocket stops and raids then pass the checks above).
+            float sw = 0.10f * k * w;
+            int sn = 0, sg = 0;
+            for (int y = gy0; y < gy1; y += st) {
+                for (int side = 0; side < 2; side++) {
+                    int x0 = (int) (side == 0 ? cx - 2.7f * sw : cx + 2.1f * sw);
+                    int x1 = (int) (side == 0 ? cx - 2.1f * sw : cx + 2.7f * sw);
+                    for (int x = x0; x < x1; x += st) {
+                        if (x < 0 || y < 0 || x >= w || y >= h) continue;
+                        sn++;
+                        if (isBalloonGrey(bmp.getPixel(x, y))) sg++;
+                    }
+                }
+            }
+            float sideGrey = sg / (float) Math.max(1, sn);
+            if (grey >= 0.65f && sideGrey < 0.25f && grey > bestGrey) {
                 bestGrey = grey;
                 best = new PointF(cx, cy);
             }
@@ -104,7 +124,7 @@ final class BalloonFinder {
     private static boolean isBalloonGrey(int c) {
         int r = r(c), g = g(c), b = b(c);
         int max = Math.max(r, Math.max(g, b));
-        return max >= 35 && max <= 160 && g - r <= 30 && b - r <= 45 && r - b <= 10 && Math.abs(g - b) <= 25;
+        return max >= 35 && max <= 160 && g - r <= 45 && b - r <= 70 && r - b <= 10 && Math.abs(g - b) <= 30;
     }
 
     private static int r(int c) { return (c >> 16) & 0xFF; }

@@ -103,10 +103,41 @@ public class BattleRoutine extends Routine {
     }
 
     private void fight(int mode) throws Abort {
+        Tapper tapper = new Tapper(g, looper, TAP_GAP_MS);
+        try {
+            fight(mode, tapper);
+        } finally {
+            tapper.stop();
+        }
+    }
+
+    /**
+     * Raid and Max Battle: the charged move buttons (and the Max orb or the purified gem) are
+     * tapped in turn without a break while the screen is read; every tap is a fast attack and
+     * fires a move once it is charged. The tapper is held while PikaBot taps anything else.
+     */
+    private void fight(int mode, Tapper tapper) throws Abort {
+        ExtrasSettings.Spot c1 = s.spot(Anchor.CHARGED_1), c2 = s.spot(Anchor.CHARGED_2);
+        java.util.List<Float> xy = new java.util.ArrayList<>(java.util.Arrays.asList(
+                c1.x, c1.y, 0.5f, (c1.y + c2.y) / 2f, c2.x, c2.y)); // one move: the middle button
+        if (mode == MAX_BATTLE) {
+            ExtrasSettings.Spot orb = s.spot(Anchor.MAX_ORB);
+            xy.add(orb.x);
+            xy.add(orb.y);
+        } else if (s.battleGem() && s.spot(Anchor.PURIFIED_GEM).marked) {
+            ExtrasSettings.Spot gem = s.spot(Anchor.PURIFIED_GEM);
+            xy.add(gem.x);
+            xy.add(gem.y);
+        }
+        float[] spots = new float[xy.size()];
+        for (int i = 0; i < spots.length; i++) spots[i] = xy.get(i);
+        tapper.setSpots(spots);
+
         long end = System.currentTimeMillis() + s.battleMaxMs();
         while (System.currentTimeMillis() < end) {
             Bitmap bmp = shot();
             if ("encounterScreen".equals(looper.classifyScreen(bmp))) {
+                tapper.hold();
                 toast("PikaBot: catching");
                 return; // the normal loop catches it
             }
@@ -116,12 +147,14 @@ public class BattleRoutine extends Routine {
             // would open the party swap screen); the player makes these choices.
             if (r.contains(s.words(ExtrasSettings.TEXT_LOBBY))
                     && !r.contains(s.words(ExtrasSettings.TEXT_BATTLE_END))) {
+                tapper.hold();
                 pause(1500);
                 continue;
             }
 
             TextFinder.Line rejoin = r.findContaining(s.words(ExtrasSettings.TEXT_REJOIN));
             if (rejoin != null) {
+                tapper.hold();
                 Log.i(tag, "team fainted, rejoining");
                 g.tap(rejoin.box);
                 active = 1;
@@ -129,75 +162,71 @@ public class BattleRoutine extends Routine {
                 continue;
             }
             if (r.contains(s.words(ExtrasSettings.TEXT_BATTLE_END))) {
+                tapper.hold();
                 tapThroughToCatch();
                 return;
             }
             if (mode == MAX_BATTLE && r.contains(s.words(ExtrasSettings.TEXT_MAX_PHASE))) {
+                tapper.hold();
                 maxPhase();
                 continue;
             }
             if (s.battleDodge() && r.contains(s.words(ExtrasSettings.TEXT_DODGE))) {
+                tapper.hold();
                 dodge();
+                tapper.tap();
+                continue;
+            }
+            if (mode == MAX_BATTLE && r.contains(s.words(ExtrasSettings.TEXT_METER_CHARGED))) {
+                tapper.hold();
+                chooseAttacker();
                 continue;
             }
 
-            if (mode == MAX_BATTLE) {
-                if (r.contains(s.words(ExtrasSettings.TEXT_METER_CHARGED))) {
-                    chooseAttacker();
-                    continue;
-                }
-                if (r.contains(s.words(ExtrasSettings.TEXT_METER))
-                        || ScreenColors.maxMeterFill(bmp) >= METER_SLOW) {
-                    // Nearly full: a few fast attacks, then look again, so the bot catches the
-                    // short "Meter charged!" countdown.
-                    ExtrasSettings.Spot arena = s.spot(Anchor.BATTLE_TAP);
-                    for (int i = 0; i < 3; i++) {
-                        checkActive();
-                        g.tapRel(arena.x, arena.y);
-                        pause(70);
-                    }
-                    continue;
-                }
-            }
-
-            // Fast attacks, then the charged moves (ignored while not ready).
-            ExtrasSettings.Spot arena = s.spot(Anchor.BATTLE_TAP);
-            for (int i = 0; i < 6; i++) {
-                checkActive();
-                g.tapRel(arena.x, arena.y);
-                pause(70);
-            }
-            tapSpot(Anchor.CHARGED_1);
-            tapSpot(Anchor.CHARGED_2);
-            if (mode == MAX_BATTLE) {
-                tapSpot(Anchor.MAX_ORB);
-            } else if (s.battleGem() && s.spot(Anchor.PURIFIED_GEM).marked) {
-                tapSpot(Anchor.PURIFIED_GEM);
-            }
+            if (!tapper.tapping()) Log.i(tag, "fighting: tapping the charged move buttons");
+            tapper.tap();
+            // Max Meter nearly full: look again sooner, to catch the short "Meter charged!" countdown.
+            boolean nearlyFull = mode == MAX_BATTLE && (r.contains(s.words(ExtrasSettings.TEXT_METER))
+                    || ScreenColors.maxMeterFill(bmp) >= METER_SLOW);
+            pause(nearlyFull ? 100 : 300);
         }
         toast("PikaBot: battle time limit reached");
     }
 
     // ---- Team GO Rocket (from a recorded grunt battle on the user's phone) ----
 
-    /** Fast attacks: where the user taps (65%, 75%), about six times a second. */
-    private static final float ROCKET_TAP_X = 0.65f, ROCKET_TAP_Y = 0.75f;
-    /** Charged move buttons; the top half of a ready button is bright (about 200-255), a charging one dark (under 130). */
-    private static final float ROCKET_CHARGED_Y = 0.875f, ROCKET_READY = 120f; // not ready ~50-60, ready 140-255
-    // Left and right buttons for two charged moves; a Pokémon with one move has it in the middle.
-    private static final float[] ROCKET_CHARGED_X = {0.31f, 0.69f, 0.50f};
+    /**
+     * Charged move buttons, tapped without a break (see {@link Tapper}): every tap is a fast
+     * attack and fires the move once it is charged. Measured on the POCO F7: the buttons span
+     * 85-92% of the height, the shield in "Use a Protect Shield?" 78-90% and NOT NOW 95%, so
+     * taps at 91.5% hit a button and neither choice. Left and right for two moves; a Pokémon
+     * with one move has it in the middle.
+     */
+    private static final float ROCKET_BUTTON_Y = 0.915f;
+    private static final float[] ROCKET_CHARGED_X = {0.50f, 0.31f, 0.69f};
+    private static final long TAP_GAP_MS = 110;
 
     /**
-     * Grunt screen: BATTLE. Party: USE THIS PARTY. Fight: fast-attack taps; when a charged move
-     * button is ready, tap it and zigzag a finger across the bubbles for 5 seconds (the user's
-     * way). "Use a Protect Shield?": the shield, or NOT NOW if shields are off in Parameters.
-     * After the win the grunt's speech and the summary are tapped through until the
-     * "Bonus Challenge" catch screen, where the normal loop catches the Shadow Pokémon.
+     * Grunt screen: BATTLE. Party: USE THIS PARTY. Fight: taps the charged move buttons the
+     * whole time (the SUPER EFFECTIVE one only, when the game marks one). "Use a Protect
+     * Shield?": the shield, or NOT NOW if shields are off in Parameters. After the win the
+     * grunt's speech and the summary are tapped through until the "Bonus Challenge" catch
+     * screen, where the normal loop catches the Shadow Pokémon.
      */
     private void rocketFight() throws Abort {
+        Tapper tapper = new Tapper(g, looper, TAP_GAP_MS);
+        try {
+            rocketFight(tapper);
+        } finally {
+            tapper.stop();
+        }
+    }
+
+    private void rocketFight(Tapper tapper) throws Abort {
         long start = System.currentTimeMillis();
         long end = start + s.battleMaxMs();
         boolean over = false, started = false;
+        float buttonY = g.ay(ROCKET_BUTTON_Y);
         pause(800); // let PikaBot's own menu close before reading the screen
         while (System.currentTimeMillis() < end) {
             Bitmap bmp = shot();
@@ -205,6 +234,7 @@ public class BattleRoutine extends Routine {
             // The image model sometimes calls the battle arena a catch screen; only trust it
             // once the win screens have been seen, so the fight never stops halfway.
             if (over && "encounterScreen".equals(cls)) {
+                tapper.hold();
                 toast("PikaBot: catching");
                 return;
             }
@@ -216,6 +246,7 @@ public class BattleRoutine extends Routine {
             TextFinder.Result r = read(bmp);
 
             if (r.contains(Collections.singletonList("PROTECT SHIELD"))) {
+                tapper.hold();
                 if (s.rocketShield()) {
                     Log.i(tag, "using a shield");
                     g.tapAt(0.5f, 0.82f);
@@ -229,6 +260,7 @@ public class BattleRoutine extends Routine {
             }
             TextFinder.Line party = r.findContaining(Collections.singletonList("USE THIS PARTY"));
             if (party != null) {
+                tapper.hold();
                 g.tap(party.box);
                 pause(3000);
                 started = true;
@@ -239,6 +271,7 @@ public class BattleRoutine extends Routine {
                 // PikaBot's own menu is not).
                 TextFinder.Line battle = r.findExact(Collections.singletonList("BATTLE"));
                 if (battle != null && battle.box.centerY() > 0.5f * r.height) {
+                    tapper.hold();
                     Log.i(tag, "grunt screen: BATTLE");
                     g.tap(battle.box);
                     pause(3000);
@@ -256,6 +289,7 @@ public class BattleRoutine extends Routine {
                 over = true;
             }
             if (over) {
+                tapper.hold();
                 // The summary waits on its RESCUE POKÉMON button; it leads to the catch.
                 TextFinder.Line rescue = r.findContaining(Collections.singletonList("RESCUE"));
                 if (rescue != null) {
@@ -269,41 +303,27 @@ public class BattleRoutine extends Routine {
                 pause(2000);
                 continue;
             }
-
-            int ready = -1;
-            float chargedY = g.ay(ROCKET_CHARGED_Y);
-            for (int i = 0; i < ROCKET_CHARGED_X.length; i++) {
-                if (ScreenColors.brightness(bmp, ROCKET_CHARGED_X[i], chargedY, 0.012f) > ROCKET_READY) {
-                    ready = i;
-                    break;
-                }
-            }
-            if (ready >= 0) {
-                started = true;
-                float x = ROCKET_CHARGED_X[ready];
-                // Prefer the move marked SUPER EFFECTIVE (written under its button), if it is ready.
-                TextFinder.Line se = ocr.read(bmp).findContaining(java.util.Collections.singletonList("SUPER EFFECTIVE"));
-                if (se != null && se.box.centerY() / bmp.getHeight() > 0.7f) {
-                    float sx = se.box.centerX() / bmp.getWidth();
-                    if (ScreenColors.brightness(bmp, sx, chargedY, 0.012f) > ROCKET_READY) x = sx;
-                }
-                Log.i(tag, "charged move ready at x " + x + (se != null ? " (super effective shown)" : ""));
-                g.tapRel(x, chargedY);
-                pause(1200);
-                g.zigzagAt(0.66f, 0.80f, 20, 5000);
-                pause(1000);
-                continue;
-            }
             if (!started && !"areneScreen".equals(cls) && !"encounterScreen".equals(cls)) {
                 pause(800); // not in the fight yet; don't tap the map or a menu
                 continue;
             }
             started = true;
-            for (int i = 0; i < 8; i++) {
-                checkActive();
-                g.tapAt(ROCKET_TAP_X, ROCKET_TAP_Y);
-                pause(140);
+
+            // Prefer the move marked SUPER EFFECTIVE (written under its button).
+            TextFinder.Line se = r.findContaining(Collections.singletonList("SUPER EFFECTIVE"));
+            if (se != null && se.box.centerY() > 0.7f * r.height) {
+                tapper.setSpots(se.box.centerX() / r.width, buttonY);
+            } else {
+                float[] xy = new float[ROCKET_CHARGED_X.length * 2];
+                for (int i = 0; i < ROCKET_CHARGED_X.length; i++) {
+                    xy[2 * i] = ROCKET_CHARGED_X[i];
+                    xy[2 * i + 1] = buttonY;
+                }
+                tapper.setSpots(xy);
             }
+            if (!tapper.tapping()) Log.i(tag, "fighting: tapping the charged move buttons");
+            tapper.tap();
+            pause(300);
         }
         toast("PikaBot: battle time limit reached");
     }

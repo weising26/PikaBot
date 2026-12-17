@@ -36,7 +36,6 @@ class SplitRaid {
     private static final float CHARGED_Y = 0.869f, CHARGED_MID_HIGH_Y = 0.80f;
     private static final float LEFT_X = 0.33f, MID_X = 0.50f, RIGHT_X = 0.67f;
     private static final float GEM_X = 0.06f, GEM_Y = 0.85f;
-    private static final long LOOK_EVERY_MS = 2200;
 
     /** One game window: top and bottom edge in screen pixels, and what it is doing. */
     private static class Pane {
@@ -59,12 +58,27 @@ class SplitRaid {
     }
 
     private final BattleRoutine r;
+    private Tapper tapper;
 
     SplitRaid(BattleRoutine r) {
         this.r = r;
     }
 
     void fight() throws Routine.Abort {
+        tapper = new Tapper(r.g, r.looper, 50);
+        try {
+            fightPanes();
+        } finally {
+            tapper.stop();
+        }
+    }
+
+    /**
+     * Taps go to the two windows in turn, one finger at a time, without a break while the
+     * windows are read. (One two-finger touch, a finger in each window, only reached the top
+     * window on the user's POCO F4.)
+     */
+    private void fightPanes() throws Routine.Abort {
         // The same band in two screenshots (a dark game scene can look like it once).
         Bitmap first = null;
         int[] gap = null, seen = null;
@@ -87,33 +101,37 @@ class SplitRaid {
         r.toast("PikaBot: split-screen raid");
 
         long end = System.currentTimeMillis() + r.s.battleMaxMs();
-        int step = 0;
+        float sw = first.getWidth(), sh = first.getHeight();
         while (System.currentTimeMillis() < end) {
             Bitmap bmp = r.shot();
             for (Pane p : panes) if (!p.done) look(bmp, p);
             if (panes[0].done && panes[1].done) {
+                tapper.hold();
                 r.toast("PikaBot: both raids over, catch screens reached");
                 return;
             }
-            long until = System.currentTimeMillis() + LOOK_EVERY_MS;
-            while (System.currentTimeMillis() < until) {
-                r.checkActive();
-                float[] pts = new float[4];
-                int n = 0;
+            // One round of taps (12 steps covers every pattern below), the windows in turn.
+            java.util.List<Float> xy = new java.util.ArrayList<>();
+            for (int step = 0; step < 12; step++) {
                 for (Pane p : panes) {
                     if (!p.fighting()) continue;
-                    float[] xy = attackSpot(p, step);
-                    pts[n * 2] = p.x(xy[0]);
-                    pts[n * 2 + 1] = p.y(xy[1]);
-                    n++;
+                    float[] a = attackSpot(p, step);
+                    xy.add(p.x(a[0]) / sw);
+                    xy.add(p.y(a[1]) / sh);
                 }
-                if (n == 0) break;
-                r.g.tapMany(Arrays.copyOf(pts, n * 2));
-                step++;
-                r.pause(90);
             }
-            if (!panes[0].fighting() && !panes[1].fighting()) r.pause(1200);
+            if (xy.isEmpty()) {
+                tapper.hold();
+                r.pause(1200);
+                continue;
+            }
+            float[] spots = new float[xy.size()];
+            for (int i = 0; i < spots.length; i++) spots[i] = xy.get(i);
+            tapper.setSpots(spots);
+            tapper.tap();
+            r.pause(300);
         }
+        tapper.hold();
         r.toast("PikaBot: battle time limit reached");
     }
 
@@ -170,6 +188,7 @@ class SplitRaid {
 
         if (r.s.battleDodge() && t.contains(r.s.words(ExtrasSettings.TEXT_DODGE))) {
             Log.i(TAG, p.name + ": attack incoming, dodging");
+            tapper.hold();
             r.g.swipe(p.x(0.80f), p.y(0.60f), p.x(0.20f), p.y(0.60f), 120);
         }
     }
@@ -180,6 +199,7 @@ class SplitRaid {
         if (egg != null) {
             float y = Math.min(0.97f, egg.box.centerY() / h + 0.095f);
             Log.i(TAG, p.name + ": XP screen, closing with the X");
+            tapper.hold();
             r.g.tap(p.x(0.5f), p.y(y));
             p.quiet = 0;
             return;
@@ -193,6 +213,7 @@ class SplitRaid {
         }
         if (t.contains(Arrays.asList("GIOVANNI", "TEAM GO ROCKET WILL", "GAVE YOU THE"))) {
             Log.i(TAG, p.name + ": Giovanni speech");
+            tapper.hold();
             r.g.tap(p.x(0.5f), p.y(0.45f));
             p.quiet = 0;
             return;
@@ -205,6 +226,7 @@ class SplitRaid {
     }
 
     private void tap(Pane p, TextFinder.Line line) {
+        tapper.hold();
         r.g.tap(line.box.centerX(), p.top + line.box.centerY());
     }
 

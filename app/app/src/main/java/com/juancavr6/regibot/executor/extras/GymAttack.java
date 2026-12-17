@@ -48,21 +48,35 @@ class GymAttack {
     }
 
     void fight() throws Routine.Abort {
+        Tapper tapper = new Tapper(r.g, r.looper, 110);
+        try {
+            fight(tapper);
+        } finally {
+            tapper.stop();
+        }
+    }
+
+    /** The charged move buttons are tapped without a break during each battle (see {@link Tapper}). */
+    private void fight(Tapper tapper) throws Routine.Abort {
         r.toast("PikaBot: gym attack");
+        float chargedY = fromPad(PAD_CHARGED_Y);
+        tapper.setSpots(CHARGED_X[0], chargedY, CHARGED_X[1], chargedY, CHARGED_X[2], chargedY);
         long end = System.currentTimeMillis() + r.s.battleMaxMs();
-        int rounds = 0, idle = 0, step = 0;
+        int rounds = 0, idle = 0;
         boolean fought = false;
         while (System.currentTimeMillis() < end) {
             Bitmap bmp = r.shot();
             TextFinder.Result t = r.read(bmp);
 
             if (t.contains(Arrays.asList("HAVE FAINTED", "HAS FAINTED", "HEAL YOUR", "REVIVE YOUR", "ALL OF YOUR"))) {
+                tapper.hold();
                 Log.i(TAG, "team fainted; stopping (no potions used)");
                 r.toast("PikaBot: team fainted, gym attack stopped");
                 return;
             }
             TextFinder.Line go = t.findContaining(Collections.singletonList("GO BATTLE"));
             if (go != null) {
+                tapper.hold();
                 if (++rounds > MAX_ROUNDS) break;
                 Log.i(TAG, "GO BATTLE, round " + rounds);
                 r.g.tap(go.box);
@@ -73,6 +87,7 @@ class GymAttack {
             // Next defender: its card with a BATTLE button (and a countdown) in the lower half.
             TextFinder.Line next = t.findContaining(Collections.singletonList("BATTLE")); // not "BATTLES WON"
             if (next != null && next.box.centerY() > 0.5f * t.height) {
+                tapper.hold();
                 Log.i(TAG, "next defender: BATTLE");
                 r.g.tap(next.box);
                 idle = 0;
@@ -83,19 +98,12 @@ class GymAttack {
             if (inBattle(t)) {
                 fought = true;
                 idle = 0;
-                long until = System.currentTimeMillis() + 2200;
-                float chargedY = fromPad(PAD_CHARGED_Y), ringY = fromPad(PAD_RING_Y);
-                while (System.currentTimeMillis() < until) {
-                    r.checkActive();
-                    switch (step++ % 3) {
-                        case 0: r.g.tapRel(ARENA_X, ARENA_Y); break;
-                        case 1: r.g.tapRel(CHARGED_X[(step / 3) % CHARGED_X.length], chargedY); break;
-                        default: r.g.tapRel(PAD_RING_X, ringY); break;
-                    }
-                    r.pause(90);
-                }
+                if (!tapper.tapping()) Log.i(TAG, "battle: tapping the charged move buttons");
+                tapper.tap();
+                r.pause(300);
                 continue;
             }
+            tapper.hold();
 
             // Not in a battle: the gym after a round (a defender's card, then the gym itself),
             // or the VS / badge screens between defenders, which pass by themselves.
