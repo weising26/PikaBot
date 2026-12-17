@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <queries>
         <package android:name="com.nianticlabs.pokemongo" />
@@ -47,6 +50,14 @@
             android:name=".WebviewActivity"
             android:exported="false" />
 
+        <service
+            android:name=".workout.LiveSessionService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Writes a live walk or run to Health Connect as each piece finishes" />
+        </service>
         <service
             android:name=".services.FloatingMenuService"
             android:enabled="true"

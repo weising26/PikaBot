@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name" translatable="false">PikaBot</string>
-    <string name="app_release_version" translatable="false">0.2.12</string>
+    <string name="app_release_version" translatable="false">0.2.13</string>
 
     <string name="displayText_loading">Loading</string>
     <string name="displayText_ready">All set! Press play</string>
@@ -285,6 +285,22 @@
     <string name="section_status">Health Connect</string>
     <string name="section_log">Log an activity</string>
     <string name="section_presets">Presets</string>
+    <string name="section_live">Live session</string>
+    <string name="live_helper">For a real walk or run, started now. Uses the activity type and speed above (or a typical speed). Each finished piece is written to Health Connect once that much time has passed. Stopping early writes nothing more.</string>
+    <string name="live_target_hint">Target (km)</string>
+    <string name="live_piece_hint">Write every (km)</string>
+    <string name="live_start">Start live session</string>
+    <string name="live_stop">Stop</string>
+    <string name="live_channel">Live session</string>
+    <string name="live_title">Live %1$s</string>
+    <string name="live_progress">%1$s of %2$s km logged · next %3$s km at %4$s</string>
+    <string name="live_progress_done">%1$s of %2$s km logged</string>
+    <string name="live_retry">Last write failed, retrying: %1$s</string>
+    <string name="live_done">Live session done: %1$s km logged</string>
+    <string name="live_started">Live session started</string>
+    <string name="live_stopped">Live session stopped</string>
+    <string name="error_live_target">Enter a target between 0.5 and 100 km.</string>
+    <string name="error_live_piece">Write every 0.5 to 10 km, and no more than the target.</string>
     <string name="section_history">Logged in the last 30 days</string>
 
     <string name="connect">Grant access</string>

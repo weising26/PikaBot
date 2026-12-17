@@ -22,6 +22,14 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
 import com.juancavr6.regibot.databinding.FragmentWorkoutBinding
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -53,6 +61,13 @@ class WorkoutFragment : Fragment() {
         registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
             refresh()
         }
+
+    /** Asked once when a live session starts, so its progress notification can show. */
+    private val requestNotifications =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    /** The logged distance last shown, to refresh the history when a new piece is written. */
+    private var shownLiveKm = -1.0
 
     private val timeFormat =DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
         .withZone(ZoneId.systemDefault())
@@ -94,6 +109,23 @@ class WorkoutFragment : Fragment() {
             showFinishTime()
         }
         binding.addIntervalButton.setOnClickListener { addInterval() }
+        binding.liveButton.setOnClickListener {
+            if (LiveSession.load(requireContext()) != null) {
+                LiveSessionService.stop(requireContext())
+                message(getString(R.string.live_stopped))
+                binding.root.postDelayed({ showLive() }, 300)
+            } else {
+                startLive()
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    showLive()
+                    delay(10_000)
+                }
+            }
+        }
         showFinishTime()
         showIntervals()
     }
@@ -229,6 +261,56 @@ class WorkoutFragment : Fragment() {
      * Distance, time and average speed fill each other in: any two give the third. With intervals,
      * the time and distance are added up from them unless typed in.
      */
+    /** Starts a live session from the activity type and speed above and the live inputs. */
+    private fun startLive() {
+        val kind = chipKinds[binding.kindGroup.checkedChipId] ?: ActivityKind.TREADMILL_RUN
+        val typedSpeed = binding.speedInput.text.decimalOrNull()
+        if (!binding.speedInput.text.isNullOrBlank() && (typedSpeed == null || typedSpeed < 0.5 || typedSpeed > 30.0)) {
+            message(getString(R.string.error_speed_range))
+            return
+        }
+        val speed = typedSpeed ?: kind.typicalSpeedKmh
+        val target = binding.liveTargetInput.text.decimalOrNull()
+        if (target == null || target < 0.5 || target > 100.0) {
+            message(getString(R.string.error_live_target))
+            return
+        }
+        val piece = binding.livePieceInput.text.decimalOrNull() ?: 3.0
+        if (piece < 0.5 || piece > 10.0 || piece > target) {
+            message(getString(R.string.error_live_piece))
+            return
+        }
+        LiveSession.begin(requireContext(), kind, speed, target, piece)
+        LiveSessionService.start(requireContext())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        message(getString(R.string.live_started))
+        showLive()
+    }
+
+    /** Shows the live session's progress, or the Start button when none is running. */
+    private fun showLive() {
+        if (_binding == null) return
+        val s = LiveSession.load(requireContext())
+        if (s == null) {
+            binding.liveStatus.visibility = View.GONE
+            binding.liveInputs.visibility = View.VISIBLE
+            binding.liveButton.setText(R.string.live_start)
+            if (shownLiveKm >= 0) showHistory()
+            shownLiveKm = -1.0
+            return
+        }
+        binding.liveStatus.visibility = View.VISIBLE
+        binding.liveStatus.text = LiveSessionService.progressText(requireContext(), s)
+        binding.liveInputs.visibility = View.GONE
+        binding.liveButton.setText(R.string.live_stop)
+        if (shownLiveKm >= 0 && s.loggedKm != shownLiveKm) showHistory()
+        shownLiveKm = s.loggedKm
+    }
+
     private fun readForm(): Preset? {
         fun fail(text: String): Preset? {
             message(text)

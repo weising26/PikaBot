@@ -97,6 +97,7 @@ Turn each one on under **Parameters**.
 
 ### Workout tab
 - From Activity Logger: log a walk, run or treadmill session you actually did into **Health Connect** (distance, time, average speed, calories, treadmill intervals), save presets, and see or delete what you logged in the last 30 days.
+- **Live session:** for a real walk or run you start now. Set a target (for example 50 km) and how often to write (3 km by default); each finished piece is written to Health Connect with its real times once that much time has passed at your speed. A notification shows progress and has a Stop button; stopping writes nothing more.
 - Every record is marked as a manual entry, and finish times in the future are refused. It never logs anything on its own.
 
 ### Main screen

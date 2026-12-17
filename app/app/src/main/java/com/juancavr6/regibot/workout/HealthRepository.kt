@@ -135,6 +135,47 @@ class HealthRepository(private val context: Context) {
     }
 
     /** Activities written by this app in the last [days] days, newest first. */
+    /**
+     * Saves one finished piece of a live session: an exercise session, its distance and its
+     * steady speed, all marked as manual entries. [end] must not be in the future.
+     */
+    suspend fun logPiece(kind: ActivityKind, start: Instant, end: Instant, km: Double, speedKmh: Double) {
+        require(!end.isAfter(Instant.now())) { "A piece can't end in the future." }
+        val zone = ZoneId.systemDefault().rules
+        val startOffset = zone.getOffset(start)
+        val endOffset = zone.getOffset(end)
+        val speed = Velocity.kilometersPerHour(speedKmh)
+        client.insertRecords(
+            listOf(
+                ExerciseSessionRecord(
+                    startTime = start,
+                    startZoneOffset = startOffset,
+                    endTime = end,
+                    endZoneOffset = endOffset,
+                    metadata = Metadata.manualEntry(),
+                    exerciseType = kind.exerciseType,
+                    title = context.getString(kind.labelRes),
+                ),
+                DistanceRecord(
+                    startTime = start,
+                    startZoneOffset = startOffset,
+                    endTime = end,
+                    endZoneOffset = endOffset,
+                    distance = Length.kilometers(km),
+                    metadata = Metadata.manualEntry(),
+                ),
+                SpeedRecord(
+                    startTime = start,
+                    startZoneOffset = startOffset,
+                    endTime = end,
+                    endZoneOffset = endOffset,
+                    samples = listOf(SpeedRecord.Sample(start, speed), SpeedRecord.Sample(end.minusSeconds(1), speed)),
+                    metadata = Metadata.manualEntry(),
+                ),
+            )
+        )
+    }
+
     suspend fun recentActivities(days: Long = 30): List<LoggedActivity> {
         val range = TimeRangeFilter.after(Instant.now().minus(Duration.ofDays(days)))
         val ownData = setOf(DataOrigin(context.packageName))
