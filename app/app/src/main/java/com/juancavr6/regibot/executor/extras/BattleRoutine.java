@@ -230,6 +230,7 @@ public class BattleRoutine extends Routine {
         long start = System.currentTimeMillis();
         long end = start + s.battleMaxMs();
         boolean over = false, started = false;
+        int catchLooks = 0; // reads in a row that look like a catch screen
         float buttonY = g.ay(ROCKET_BUTTON_Y);
         pause(800); // let PikaBot's own menu close before reading the screen
         while (System.currentTimeMillis() < end) {
@@ -248,6 +249,20 @@ public class BattleRoutine extends Routine {
                 return;
             }
             TextFinder.Result r = read(bmp);
+            // A plain catch screen (a Pokémon tapped on the map) looks like the arena to the
+            // image model. The fight shows two CP lines, "... used ...!" or EFFECTIVE; the catch
+            // screen shows one CP line. Without those, never tap: the taps would throw balls.
+            boolean fightText = rocketFightText(r);
+            if (!over && "encounterScreen".equals(cls) && !fightText) {
+                catchLooks++;
+                if (!started || catchLooks >= 6) {
+                    tapper.hold();
+                    Log.i(tag, "this is a catch screen, not a Rocket fight; leaving");
+                    return;
+                }
+            } else {
+                catchLooks = 0;
+            }
 
             if (r.contains(Collections.singletonList("PROTECT SHIELD"))) {
                 tapper.hold();
@@ -307,8 +322,9 @@ public class BattleRoutine extends Routine {
                 pause(2000);
                 continue;
             }
-            if (!started && !"areneScreen".equals(cls) && !"encounterScreen".equals(cls)) {
-                pause(800); // not in the fight yet; don't tap the map or a menu
+            if (!started && (!fightText
+                    || (!"areneScreen".equals(cls) && !"encounterScreen".equals(cls)))) {
+                pause(800); // not in the fight yet; don't tap the map, a menu or a catch screen
                 continue;
             }
             started = true;
@@ -330,6 +346,17 @@ public class BattleRoutine extends Routine {
             pause(300);
         }
         toast("PikaBot: battle time limit reached");
+    }
+
+    /** Text only the Rocket fight shows: both Pokémon's CP, "X used Y!", or an EFFECTIVE label. */
+    private static boolean rocketFightText(TextFinder.Result r) {
+        int cp = 0;
+        for (TextFinder.Line l : r.lines) {
+            String t = l.text.toUpperCase(java.util.Locale.ROOT);
+            if (t.matches(".*\\bCP ?\\d{2,5}.*")) cp++;
+            if (t.contains("EFFECTIVE") || t.contains(" USED ")) return true;
+        }
+        return cp >= 2;
     }
 
     /** Swipes sideways across the arena when an attack is coming (three stripes over the boss). */

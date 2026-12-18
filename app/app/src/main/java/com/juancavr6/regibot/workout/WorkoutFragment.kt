@@ -21,6 +21,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
 import com.juancavr6.regibot.databinding.FragmentWorkoutBinding
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import androidx.lifecycle.Lifecycle
@@ -386,6 +387,8 @@ class WorkoutFragment : Fragment() {
                 showFinishTime()
                 showHistory()
             }.onFailure {
+                if (it is CancellationException) throw it
+                if (!isAdded) return@onFailure
                 message(getString(R.string.error_generic, it.message ?: it.javaClass.simpleName))
             }
         }
@@ -439,6 +442,9 @@ class WorkoutFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val list = binding.historyList
             val items = runCatching { health.recentActivities() }.getOrElse {
+                // Leaving the tab cancels this; the fragment is gone then, so touch nothing.
+                if (it is CancellationException) throw it
+                if (!isAdded) return@launch
                 list.removeAllViews()
                 list.addView(hintText(getString(R.string.error_generic, it.message ?: "")))
                 return@launch
@@ -457,7 +463,10 @@ class WorkoutFragment : Fragment() {
                         viewLifecycleOwner.lifecycleScope.launch {
                             runCatching { health.delete(item) }
                                 .onSuccess { message(getString(R.string.deleted)) }
-                                .onFailure { message(getString(R.string.error_generic, it.message ?: "")) }
+                                .onFailure {
+                                    if (it is CancellationException) throw it
+                                    if (isAdded) message(getString(R.string.error_generic, it.message ?: ""))
+                                }
                             showHistory()
                         }
                     })
